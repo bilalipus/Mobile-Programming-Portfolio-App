@@ -35,9 +35,9 @@ Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) a
 
 **MVVM (Model–View–ViewModel)** with Provider
 
-- **Model** — `Asset`, `UserProfile`
-- **View** — Flutter screens such as `DashboardScreen`, `RiskResultScreen`
-- **ViewModel** — `AssetProvider`: fetches prices, calculates the risk score, updates the UI
+- **Model** - `Asset`, `UserProfile`
+- **View** - Flutter screens such as `DashboardScreen`, `RiskResultScreen`
+- **ViewModel** - `AssetProvider`: fetches prices, calculates the risk score, updates the UI
 
 **Protocols:** REST over HTTPS · JSON parsing · OAuth 2.0 · Local storage (`shared_preferences`)
 
