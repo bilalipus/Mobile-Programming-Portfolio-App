@@ -9,11 +9,11 @@ Riskfolio is a Flutter mobile app that brings all your investments — **BIST st
 
 ## ✨ Features
 
-- **All assets in one place** — track BIST, Gold, Forex and SPY together
-- **Live market prices** — pulled from a financial API
-- **Risk assessment test** — a short quiz that places you on a 1–7 risk scale
-- **Asset allocation chart** — see your portfolio distribution at a glance
-- **Profit & loss tracking** — clear green/red indicators
+- **All assets in one place** - track BIST, Gold, Forex and SPY together
+- **Live market prices** - pulled from a financial API
+- **Risk assessment test** - a short quiz that places you on a 1–7 risk scale
+- **Asset allocation chart** - see your portfolio distribution at a glance
+- **Profit & loss tracking** - clear green/red indicators
 
 ---
 
