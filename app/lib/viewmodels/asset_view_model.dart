@@ -18,6 +18,9 @@ class AssetViewModel extends ChangeNotifier {
   List<Asset> get assets => List.unmodifiable(_assets);
   bool get isLoading => _isLoading;
 
+  /// True when live prices could not be loaded and sample prices are shown.
+  bool get usingSamplePrices => _prices.usingSampleData;
+
   double valueOf(Asset asset) => _valuesTry[asset.id] ?? 0;
   double profitOf(Asset asset) => valueOf(asset) - asset.costTry;
 
@@ -38,6 +41,7 @@ class AssetViewModel extends ChangeNotifier {
   Future<void> refreshPrices() async {
     _isLoading = true;
     notifyListeners();
+    _prices.beginRefresh();
     for (final asset in _assets) {
       _valuesTry[asset.id] = await _currentValueTry(asset);
     }

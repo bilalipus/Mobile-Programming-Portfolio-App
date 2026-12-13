@@ -12,4 +12,10 @@ abstract class PriceService {
 
   /// Price of one SPY share in USD.
   Future<double> spyPriceUsd();
+
+  /// True when the prices are sample values, not live market prices.
+  bool get usingSampleData;
+
+  /// Called before the app prices all assets again.
+  void beginRefresh() {}
 }

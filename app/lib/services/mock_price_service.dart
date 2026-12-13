@@ -18,4 +18,10 @@ class MockPriceService implements PriceService {
 
   @override
   Future<double> spyPriceUsd() async => 600.0;
+
+  @override
+  bool get usingSampleData => true;
+
+  @override
+  void beginRefresh() {}
 }

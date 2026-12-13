@@ -39,6 +39,8 @@ Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) a
 - **View** - Flutter screens such as `DashboardScreen`, `RiskResultScreen`
 - **ViewModel** - `AssetProvider`: fetches prices, calculates the risk score, updates the UI
 
+**Flutter version:** both teammates use **Flutter 3.47.8 (stable, Dart 3.13.7)**. Check with `flutter --version` before working.
+
 **Protocols:** REST over HTTPS · JSON parsing · OAuth 2.0 · Local storage (`shared_preferences`)
 
 ---
