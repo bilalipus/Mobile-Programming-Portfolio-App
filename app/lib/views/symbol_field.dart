@@ -18,7 +18,7 @@ class SymbolField extends StatefulWidget {
 
   final TextEditingController controller;
 
-  /// AssetType.bist or AssetType.us.
+  /// AssetType.bist, AssetType.us or AssetType.crypto.
   final AssetType market;
 
   @override
@@ -101,9 +101,11 @@ class _SymbolFieldState extends State<SymbolField> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final hint = widget.market == AssetType.bist
-        ? 'Ticker or company, e.g. THYAO'
-        : 'Ticker or company, e.g. AAPL';
+    final hint = switch (widget.market) {
+      AssetType.bist => 'Ticker or company, e.g. THYAO',
+      AssetType.crypto => 'Coin or name, e.g. BTC',
+      _ => 'Ticker or company, e.g. AAPL',
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

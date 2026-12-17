@@ -83,3 +83,22 @@ const usCatalog = [
   ('BAC', 'Bank of America'),
   ('PFE', 'Pfizer'),
 ];
+
+const cryptoCatalog = [
+  ('BTC', 'Bitcoin'),
+  ('ETH', 'Ethereum'),
+  ('USDT', 'Tether'),
+  ('XRP', 'XRP'),
+  ('BNB', 'BNB'),
+  ('SOL', 'Solana'),
+  ('USDC', 'USD Coin'),
+  ('DOGE', 'Dogecoin'),
+  ('TRX', 'TRON'),
+  ('ADA', 'Cardano'),
+  ('AVAX', 'Avalanche'),
+  ('LINK', 'Chainlink'),
+  ('DOT', 'Polkadot'),
+  ('LTC', 'Litecoin'),
+  ('XLM', 'Stellar'),
+  ('SHIB', 'Shiba Inu'),
+];

@@ -1,13 +1,20 @@
-/// The four asset types the app tracks.
+/// The kinds of assets the app tracks.
 enum AssetType {
   bist('BIST'),
   us('US Stock'), // any US-listed share or ETF, e.g. AAPL, SPY
+  crypto('Crypto'), // e.g. BTC, ETH, priced in USD
   gold('Gold'),
-  forex('Forex');
+  silver('Silver'), // grams
+  forex('Forex'),
+  deposit('Deposit'); // TRY time deposit with a fixed yearly rate
 
   const AssetType(this.label);
   final String label;
+
+  /// Priced and tracked in USD; everything else in TRY.
+  bool get isUsd => this == us || this == crypto;
 }
+
 
 /// Gold units. Turkish gold coins are 22 karat (916/1000 pure), so each
 /// coin is converted to grams of pure gold and valued with the gram price.
@@ -32,16 +39,18 @@ class Asset {
     required this.purchasePrice,
     this.goldUnit,
     this.purchaseUsdTry,
+    this.interestRate,
+    this.startDate,
   });
 
   final String id;
   final AssetType type;
 
-  /// BIST: ticker (THYAO). US: ticker (AAPL). Forex: USD, EUR...
-  /// Gold: GOLD.
+  /// BIST: ticker (THYAO). US: ticker (AAPL). Crypto: BTC, ETH...
+  /// Forex: USD, EUR... Gold: GOLD. Silver: SILVER. Deposit: TRY.
   final String symbol;
 
-  /// Shares, grams, coins or currency amount, depending on the type.
+  /// Shares, coins, grams, currency amount or deposited TRY.
   final double quantity;
 
   /// Price paid per unit, in the asset's [currency].
@@ -54,8 +63,14 @@ class Asset {
   /// No longer asked: US stocks are tracked in dollars.
   final double? purchaseUsdTry;
 
-  /// US stocks are priced and tracked in USD, everything else in TRY.
-  bool get isUsd => type == AssetType.us;
+  /// Only for deposits: yearly interest rate, 0.45 = 45%.
+  final double? interestRate;
+
+  /// Only for deposits: the day the money was deposited.
+  final DateTime? startDate;
+
+  /// US stocks and crypto are tracked in USD, everything else in TRY.
+  bool get isUsd => type.isUsd;
   String get currency => isUsd ? 'USD' : 'TRY';
 
   /// How many price units the holding is: shares, grams of pure gold or
@@ -67,16 +82,21 @@ class Asset {
   double get cost => quantity * purchasePrice;
 
   String get displayName => switch (type) {
-    AssetType.bist => symbol,
+    AssetType.bist || AssetType.us || AssetType.crypto => symbol,
     AssetType.gold => '${goldUnit!.label} Gold',
+    AssetType.silver => 'Silver',
     AssetType.forex => symbol,
-    AssetType.us => symbol,
+    AssetType.deposit =>
+      'Deposit ${_trimNumber((interestRate ?? 0) * 100)}%',
   };
 
   String get quantityUnit => switch (type) {
     AssetType.bist || AssetType.us => 'shares',
+    AssetType.crypto => symbol,
     AssetType.gold => goldUnit == GoldUnit.gram ? 'g' : 'pcs',
+    AssetType.silver => 'g',
     AssetType.forex => symbol,
+    AssetType.deposit => 'TRY',
   };
 
   /// Converts the asset to a map, so it can be stored as JSON text.
@@ -88,6 +108,8 @@ class Asset {
     'purchasePrice': purchasePrice,
     'goldUnit': goldUnit?.name,
     'purchaseUsdTry': purchaseUsdTry,
+    'interestRate': interestRate,
+    'startDate': startDate?.toIso8601String(),
   };
 
   /// Rebuilds an asset from the stored JSON map.
@@ -104,5 +126,26 @@ class Asset {
         ? null
         : GoldUnit.values.byName(json['goldUnit'] as String),
     purchaseUsdTry: (json['purchaseUsdTry'] as num?)?.toDouble(),
+    interestRate: (json['interestRate'] as num?)?.toDouble(),
+    startDate: json['startDate'] == null
+        ? null
+        : DateTime.parse(json['startDate'] as String),
   );
+}
+
+/// 45.0 -> "45", 47.5 -> "47.5"
+String _trimNumber(double value) => value == value.roundToDouble()
+    ? value.toInt().toString()
+    : value.toStringAsFixed(1);
+
+/// Value of 1 TRY deposited at [asset.startDate], on [day]: simple yearly
+/// interest, accrued daily (1 + rate × days / 365). Before the start
+/// date it is 1.
+double depositGrowth(Asset asset, DateTime day) {
+  final start = asset.startDate ?? day;
+  final days = DateTime.utc(day.year, day.month, day.day)
+      .difference(DateTime.utc(start.year, start.month, start.day))
+      .inDays;
+  if (days <= 0) return 1;
+  return 1 + (asset.interestRate ?? 0) * days / 365;
 }

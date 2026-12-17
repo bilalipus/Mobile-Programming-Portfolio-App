@@ -139,6 +139,20 @@ void main() {
     await screenshot('add_asset_us');
     await submit();
 
+    // Crypto: 0.05 BTC at $80,000
+    await tap(inForm(find.text('Crypto')));
+    await pickSymbol('BTC', 'BTC');
+    await type('Quantity (coins)', '0.05');
+    await type('Purchase price per coin (\$)', '80000');
+    await submit();
+
+    // Deposit: ₺100,000 at 45% a year, from today
+    await tap(inForm(find.text('Deposit')));
+    await type('Amount deposited (₺)', '100000');
+    await type('Yearly interest rate (%)', '45');
+    await screenshot('add_asset_deposit');
+    await submit();
+
     // Forex: 1,000 GBP at ₺40
     await tap(inForm(find.text('Forex')));
     await tap(inForm(find.text('GBP')));

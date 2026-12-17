@@ -37,9 +37,18 @@ class MockPriceService implements PriceService {
   Future<double> fxRateTry(String currency) async =>
       _fxRates[currency] ?? 10.0;
 
+  static const _cryptoPrices = {'BTC': 90000.0, 'ETH': 3000.0, 'SOL': 150.0};
+
   @override
   Future<double> usStockPriceUsd(String symbol) async =>
       _usPrices[symbol] ?? 100.0; // any other symbol: $100
+
+  @override
+  Future<double> cryptoPriceUsd(String symbol) async =>
+      _cryptoPrices[symbol] ?? 1.0;
+
+  @override
+  Future<double> silverGramPriceTry() async => 40.0;
 
   // Sample histories: a made-up random walk per symbol, always the same.
   // The daily swing sizes are rough guesses, only meant to look plausible.
@@ -58,6 +67,17 @@ class MockPriceService implements PriceService {
     end: _fxRates[currency] ?? 10,
     dailySwing: currency == 'USD' ? 0.004 : 0.005,
   );
+
+  @override
+  Future<DailyPrices> cryptoHistoryUsd(String symbol) async => _sampleHistory(
+    'crypto $symbol',
+    end: _cryptoPrices[symbol] ?? 1,
+    dailySwing: 0.035,
+  );
+
+  @override
+  Future<DailyPrices> silverGramHistoryTry() async =>
+      _sampleHistory('SILVER', end: 40, dailySwing: 0.015);
 
   @override
   Future<DailyPrices> usStockHistoryUsd(String symbol) async =>

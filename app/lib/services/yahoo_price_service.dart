@@ -72,6 +72,18 @@ class YahooPriceService implements PriceService {
   Future<double> usStockPriceUsd(String symbol) => _price(symbol.toUpperCase());
 
   @override
+  Future<double> cryptoPriceUsd(String symbol) =>
+      _price('${symbol.toUpperCase()}-USD');
+
+  /// Silver (SI=F) is quoted in USD per troy ounce, like gold.
+  @override
+  Future<double> silverGramPriceTry() async {
+    final ounceUsd = await _price('SI=F');
+    final usdTry = await _price('USDTRY=X');
+    return ounceUsd * usdTry / gramsPerTroyOunce;
+  }
+
+  @override
   Future<DailyPrices> bistHistoryTry(String symbol) =>
       _history('${symbol.toUpperCase()}.IS');
 
@@ -89,6 +101,17 @@ class YahooPriceService implements PriceService {
   @override
   Future<DailyPrices> usStockHistoryUsd(String symbol) =>
       _history(symbol.toUpperCase());
+
+  @override
+  Future<DailyPrices> cryptoHistoryUsd(String symbol) =>
+      _history('${symbol.toUpperCase()}-USD');
+
+  @override
+  Future<DailyPrices> silverGramHistoryTry() async => combineDaily(
+    await _history('SI=F'),
+    await _history('USDTRY=X'),
+    (ounceUsd, usdTry) => ounceUsd * usdTry / gramsPerTroyOunce,
+  );
 
   /// One year of daily closes of one Yahoo symbol, from the cache when fresh.
   Future<DailyPrices> _history(String yahooSymbol) {

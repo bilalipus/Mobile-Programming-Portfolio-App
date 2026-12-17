@@ -112,6 +112,53 @@ void main() {
     );
   });
 
+  test('a deposit grows with daily interest and has no price risk',
+      () async {
+    final vm = await newViewModel();
+    final deposit = Asset(
+      id: '1',
+      type: AssetType.deposit,
+      symbol: 'TRY',
+      quantity: 100000,
+      purchasePrice: 1,
+      interestRate: 0.45,
+      startDate: DateTime.now().subtract(const Duration(days: 73)),
+    );
+    await vm.addAsset(deposit);
+
+    // ₺100,000 × 45% × 73 / 365 = ₺9,000
+    expect(vm.valueOf(deposit), closeTo(109000, 1e-6));
+    expect(vm.profitOf(deposit, ReturnPeriod.all), closeTo(9000, 1e-6));
+    // One week of interest: 100,000 × 45% × 7 / 365
+    expect(
+      vm.profitOf(deposit, ReturnPeriod.week),
+      closeTo(100000 * 0.45 * 7 / 365, 1e-6),
+    );
+    expect(vm.portfolioRisk!.riskClass, 1);
+
+    // Saved and loaded back with its rate and date.
+    final reopened = await newViewModel();
+    expect(reopened.assets.single.interestRate, 0.45);
+    expect(reopened.valueOf(reopened.assets.single), closeTo(109000, 1e-6));
+  });
+
+  test('crypto is tracked in dollars', () async {
+    final vm = await newViewModel();
+    const btc = Asset(
+      id: '1',
+      type: AssetType.crypto,
+      symbol: 'BTC',
+      quantity: 0.1,
+      purchasePrice: 80000,
+    );
+    await vm.addAsset(btc);
+
+    // Sample prices: BTC \$90,000, 1 USD = ₺34.
+    expect(vm.valueInCurrency(btc), closeTo(9000, 1e-6));
+    expect(vm.profitOf(btc, ReturnPeriod.all), closeTo(1000, 1e-6));
+    expect(vm.valueOf(btc), closeTo(9000 * 34, 1e-6));
+  });
+
   test('assets are saved and loaded back', () async {
     final first = await newViewModel();
     await first.addAsset(

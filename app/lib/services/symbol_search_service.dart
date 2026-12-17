@@ -77,8 +77,8 @@ class SymbolSearchService {
     return parseYahooSearch(response.body, market);
   }
 
-  /// Keeps the results that belong to [market]: BIST shares (.IS) or
-  /// US-listed stocks and ETFs.
+  /// Keeps the results that belong to [market]: BIST shares (.IS),
+  /// US-listed stocks and ETFs, or coins priced in USD (-USD).
   static List<SymbolSuggestion> parseYahooSearch(
     String body,
     AssetType market,
@@ -95,6 +95,18 @@ class SymbolSearchService {
       final name =
           (quote['longname'] ?? quote['shortname'] ?? symbol) as String?;
       if (symbol == null || name == null) continue;
+
+      if (market == AssetType.crypto) {
+        // Coins priced in dollars: BTC-USD -> BTC
+        if (type != 'CRYPTOCURRENCY' || !symbol.endsWith('-USD')) continue;
+        results.add(
+          SymbolSuggestion(
+            symbol.substring(0, symbol.length - 4),
+            name.replaceAll(RegExp(r'\s*USD$'), ''),
+          ),
+        );
+        continue;
+      }
       if (type != 'EQUITY' && type != 'ETF') continue;
 
       if (market == AssetType.bist) {
@@ -117,6 +129,7 @@ class SymbolSearchService {
     final catalog = switch (market) {
       AssetType.bist => bistCatalog,
       AssetType.us => usCatalog,
+      AssetType.crypto => cryptoCatalog,
       _ => const <(String, String)>[],
     };
     final q = _fold(query);

@@ -29,6 +29,18 @@ void main() {
         'exchange': 'MEX',
       },
       {
+        'symbol': 'BTC-USD',
+        'shortname': 'Bitcoin USD',
+        'quoteType': 'CRYPTOCURRENCY',
+        'exchange': 'CCC',
+      },
+      {
+        'symbol': 'BTC-EUR',
+        'shortname': 'Bitcoin EUR',
+        'quoteType': 'CRYPTOCURRENCY',
+        'exchange': 'CCC',
+      },
+      {
         'symbol': 'AAPL260116C00200000',
         'quoteType': 'OPTION',
         'exchange': 'OPR',
@@ -51,6 +63,15 @@ void main() {
     );
     expect(results.map((r) => r.symbol), ['AAPL']);
     expect(results.single.name, 'Apple Inc.');
+  });
+
+  test('crypto results keep coins priced in dollars', () {
+    final results = SymbolSearchService.parseYahooSearch(
+      yahooAnswer,
+      AssetType.crypto,
+    );
+    expect(results.map((r) => r.symbol), ['BTC']);
+    expect(results.single.name, 'Bitcoin');
   });
 
   test('nothing is searched before the 3rd character', () async {

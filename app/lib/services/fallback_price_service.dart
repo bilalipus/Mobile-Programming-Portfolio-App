@@ -50,6 +50,14 @@ class FallbackPriceService implements PriceService {
       _try((s) => s.usStockPriceUsd(symbol), symbol);
 
   @override
+  Future<double> cryptoPriceUsd(String symbol) =>
+      _try((s) => s.cryptoPriceUsd(symbol), symbol);
+
+  @override
+  Future<double> silverGramPriceTry() =>
+      _try((s) => s.silverGramPriceTry(), 'silver');
+
+  @override
   Future<DailyPrices> bistHistoryTry(String symbol) =>
       _try((s) => s.bistHistoryTry(symbol), '$symbol history');
 
@@ -64,4 +72,12 @@ class FallbackPriceService implements PriceService {
   @override
   Future<DailyPrices> usStockHistoryUsd(String symbol) =>
       _try((s) => s.usStockHistoryUsd(symbol), '$symbol history');
+
+  @override
+  Future<DailyPrices> cryptoHistoryUsd(String symbol) =>
+      _try((s) => s.cryptoHistoryUsd(symbol), '$symbol history');
+
+  @override
+  Future<DailyPrices> silverGramHistoryTry() =>
+      _try((s) => s.silverGramHistoryTry(), 'silver history');
 }

@@ -9,9 +9,12 @@ import 'risk_math.dart';
 
 /// One slice of the allocation chart: a holding (or "Other") and its value.
 class AllocationSlice {
-  const AllocationSlice(this.label, this.valueTry);
+  const AllocationSlice(this.label, this.valueTry, [this.type]);
   final String label;
   final double valueTry;
+
+  /// Null for "Other".
+  final AssetType? type;
 }
 
 /// Holds the user's assets, prices them and calculates gains and risk.
@@ -123,6 +126,11 @@ class AssetViewModel extends ChangeNotifier {
   /// Value of the holding at the start of [period], in its own currency.
   double? _startValue(Asset asset, ReturnPeriod period) {
     if (period == ReturnPeriod.all) return asset.cost;
+    if (asset.type == AssetType.deposit) {
+      final back = period == ReturnPeriod.day ? 1 : 7;
+      final day = DateTime.now().subtract(Duration(days: back));
+      return asset.units * depositGrowth(asset, day);
+    }
     final history = _history[asset.id];
     if (history == null) return null;
     final price = priceAtStart(history, period);
@@ -143,16 +151,19 @@ class AssetViewModel extends ChangeNotifier {
   /// holding bought twice is one slice; small ones are grouped as "Other".
   List<AllocationSlice> get allocation {
     final byHolding = <String, double>{};
+    final typeOf = <String, AssetType>{};
     for (final asset in _assets) {
       byHolding.update(
         asset.displayName,
         (value) => value + valueOf(asset),
         ifAbsent: () => valueOf(asset),
       );
+      typeOf[asset.displayName] = asset.type;
     }
     final slices = [
       for (final entry in byHolding.entries)
-        if (entry.value > 0) AllocationSlice(entry.key, entry.value),
+        if (entry.value > 0)
+          AllocationSlice(entry.key, entry.value, typeOf[entry.key]),
     ]..sort((a, b) => b.valueTry.compareTo(a.valueTry));
 
     if (slices.length <= maxChartSlices) return slices;
@@ -208,20 +219,27 @@ class AssetViewModel extends ChangeNotifier {
     _usdTry = await _prices.fxRateTry('USD');
   }
 
-  /// Price of one unit now, in the asset's currency.
-  Future<double> _currentUnitPrice(Asset asset) => switch (asset.type) {
-    AssetType.bist => _prices.bistPriceTry(asset.symbol),
-    AssetType.us => _prices.usStockPriceUsd(asset.symbol),
-    AssetType.gold => _prices.goldGramPriceTry(),
-    AssetType.forex => _prices.fxRateTry(asset.symbol),
+  /// Price of one unit now, in the asset's currency. A deposit's "price"
+  /// is what 1 TRY deposited has grown to with interest.
+  Future<double> _currentUnitPrice(Asset asset) async => switch (asset.type) {
+    AssetType.bist => await _prices.bistPriceTry(asset.symbol),
+    AssetType.us => await _prices.usStockPriceUsd(asset.symbol),
+    AssetType.crypto => await _prices.cryptoPriceUsd(asset.symbol),
+    AssetType.gold => await _prices.goldGramPriceTry(),
+    AssetType.silver => await _prices.silverGramPriceTry(),
+    AssetType.forex => await _prices.fxRateTry(asset.symbol),
+    AssetType.deposit => depositGrowth(asset, DateTime.now()),
   };
 
   /// One year of daily unit prices, in the asset's currency.
-  Future<DailyPrices> _unitHistory(Asset asset) => switch (asset.type) {
-    AssetType.bist => _prices.bistHistoryTry(asset.symbol),
-    AssetType.us => _prices.usStockHistoryUsd(asset.symbol),
-    AssetType.gold => _prices.goldGramHistoryTry(),
-    AssetType.forex => _prices.fxHistoryTry(asset.symbol),
+  Future<DailyPrices> _unitHistory(Asset asset) async => switch (asset.type) {
+    AssetType.bist => await _prices.bistHistoryTry(asset.symbol),
+    AssetType.us => await _prices.usStockHistoryUsd(asset.symbol),
+    AssetType.crypto => await _prices.cryptoHistoryUsd(asset.symbol),
+    AssetType.gold => await _prices.goldGramHistoryTry(),
+    AssetType.silver => await _prices.silverGramHistoryTry(),
+    AssetType.forex => await _prices.fxHistoryTry(asset.symbol),
+    AssetType.deposit => depositHistory(asset, DateTime.now()),
   };
 
   /// Loads every asset's price history (for 1D / 1W gains), then
@@ -296,7 +314,7 @@ class AssetViewModel extends ChangeNotifier {
   }
 
   /// One year of daily prices of one asset, in TRY. Risk is measured in
-  /// lira, so a US stock's history is combined with the USD/TRY rate.
+  /// lira, so a dollar asset's history is combined with the USD/TRY rate.
   /// Only the price changes matter, so the unit (gram, coin) does not.
   Future<DailyPrices> _historyTry(Asset asset) async => asset.isUsd
       ? combineDaily(
@@ -305,4 +323,17 @@ class AssetViewModel extends ChangeNotifier {
           (priceUsd, usdTry) => priceUsd * usdTry,
         )
       : _history[asset.id]!;
+}
+
+/// A deposit for the risk calculation: it has no price risk, so its
+/// "price" is flat (interest is steady, it does not swing). Weekdays of
+/// the last year, like market prices, so it lines up with other assets.
+/// Its gains come from [depositGrowth] instead.
+DailyPrices depositHistory(Asset asset, DateTime now) {
+  final today = DateTime.utc(now.year, now.month, now.day);
+  return {
+    for (var back = 365; back >= 0; back--)
+      if (today.subtract(Duration(days: back)).weekday <= DateTime.friday)
+        dayKey(today.subtract(Duration(days: back))): 1.0,
+  };
 }

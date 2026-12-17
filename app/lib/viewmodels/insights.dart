@@ -15,9 +15,14 @@ class Insight {
   final String body;
 }
 
-/// Typical share of stocks in a portfolio at each risk level (1–7). The
-/// rest is in lower-risk assets such as gold, foreign currency or deposits.
+/// Typical share of growth assets (stocks and crypto) in a portfolio at
+/// each risk level (1–7). The rest is in lower-risk assets such as
+/// deposits, gold or foreign currency.
 const typicalStockShare = [0.0, 0.10, 0.25, 0.45, 0.60, 0.75, 0.90];
+
+/// Up to this risk level, crypto above [cryptoLimit] gets a warning.
+const cryptoCautiousLevel = 4;
+const cryptoLimit = 0.10;
 
 /// A holding above this share of the portfolio counts as concentrated.
 const concentrationLimit = 0.40;
@@ -47,8 +52,8 @@ List<Insight> buildInsights({
             'Your portfolio swings about '
                 '${(risk.annualVolatility * 100).toStringAsFixed(0)}% a year '
                 '(level ${risk.riskClass}), more than your level '
-                '$profileLevel. Moving some money from stocks into gold or '
-                'foreign currency would lower the swings.',
+                '$profileLevel. Moving some money from stocks or crypto into '
+                'a deposit, gold or foreign currency would lower the swings.',
           ),
         );
       case RiskFit.safer:
@@ -66,9 +71,11 @@ List<Insight> buildInsights({
     }
   }
 
-  // 2. One holding is too big a part of the portfolio.
-  if (holdings.length > 1) {
-    final top = holdings.first;
+  // 2. One market holding is too big a part of the portfolio. (A large
+  // deposit cannot fall in price, so it does not count.)
+  final market = holdings.where((h) => h.type != AssetType.deposit).toList();
+  if (holdings.length > 1 && market.isNotEmpty) {
+    final top = market.first;
     final share = top.valueTry / total;
     if (share >= concentrationLimit) {
       insights.add(
@@ -88,10 +95,11 @@ List<Insight> buildInsights({
   if (types.length == 1) {
     final only = types.single.key;
     final suggestion = switch (only) {
-      AssetType.bist || AssetType.us =>
-        'gold or foreign currency, which often move differently from stocks',
-      AssetType.gold => 'stocks or foreign currency',
+      AssetType.bist || AssetType.us || AssetType.crypto =>
+        'gold, foreign currency or a deposit, which often move differently',
+      AssetType.gold || AssetType.silver => 'stocks or foreign currency',
       AssetType.forex => 'gold or stocks',
+      AssetType.deposit => 'stocks or gold for long-term growth',
     };
     insights.add(
       Insight(
@@ -103,27 +111,45 @@ List<Insight> buildInsights({
     );
   }
 
-  // 4. Share of stocks vs a typical mix for the user's level.
+  // 4. Crypto for a cautious investor.
+  final crypto = (valueByType[AssetType.crypto] ?? 0) / total;
+  if (profileLevel != null &&
+      profileLevel <= cryptoCautiousLevel &&
+      crypto > cryptoLimit) {
+    insights.add(
+      Insight(
+        InsightLevel.warning,
+        'Crypto is ${pct(crypto)} of your portfolio',
+        'Crypto prices often swing more than 50% in a year. For level '
+            '$profileLevel, keeping it under ${pct(cryptoLimit)} limits '
+            'the damage of a crash.',
+      ),
+    );
+  }
+
+  // 5. Share of growth assets vs a typical mix for the user's level.
   if (profileLevel != null) {
     final stocks =
-        ((valueByType[AssetType.bist] ?? 0) + (valueByType[AssetType.us] ?? 0)) /
+        ((valueByType[AssetType.bist] ?? 0) +
+            (valueByType[AssetType.us] ?? 0) +
+            (valueByType[AssetType.crypto] ?? 0)) /
         total;
     final target = typicalStockShare[profileLevel - 1];
     if (stocks > target + 0.20) {
       insights.add(
         Insight(
           InsightLevel.tip,
-          '${pct(stocks)} of your money is in stocks',
+          '${pct(stocks)} of your money is in stocks and crypto',
           'A typical mix for level $profileLevel has about ${pct(target)} in '
-              'stocks and the rest in lower-risk assets like gold or '
-              'foreign currency.',
+              'stocks and the rest in lower-risk assets like a deposit, '
+              'gold or foreign currency.',
         ),
       );
     } else if (stocks < target - 0.25) {
       insights.add(
         Insight(
           InsightLevel.tip,
-          'Only ${pct(stocks)} of your money is in stocks',
+          'Only ${pct(stocks)} of your money is in stocks and crypto',
           'A typical mix for level $profileLevel has about ${pct(target)} in '
               'stocks, which has usually grown more over the long run.',
         ),
@@ -131,18 +157,22 @@ List<Insight> buildInsights({
     }
   }
 
-  // 5. No protection against the lira losing value.
-  final hedged =
-      (valueByType[AssetType.gold] ?? 0) +
-      (valueByType[AssetType.forex] ?? 0) +
-      (valueByType[AssetType.us] ?? 0);
+  // 6. No protection against the lira losing value.
+  final hedged = [
+    AssetType.gold,
+    AssetType.silver,
+    AssetType.forex,
+    AssetType.us,
+    AssetType.crypto,
+  ].fold(0.0, (sum, type) => sum + (valueByType[type] ?? 0));
   if (hedged == 0 && types.length > 1) {
     insights.add(
       const Insight(
         InsightLevel.tip,
         'All your assets are priced in lira',
         'Gold, foreign currency or US stocks can protect part of your '
-            'savings when the lira loses value.',
+            'savings when the lira loses value; a deposit only does so if '
+            'its rate beats inflation.',
       ),
     );
   }
@@ -165,6 +195,9 @@ List<Insight> buildInsights({
 String _typeName(AssetType type) => switch (type) {
   AssetType.bist => 'BIST stocks',
   AssetType.us => 'US stocks',
+  AssetType.crypto => 'crypto',
   AssetType.gold => 'gold',
+  AssetType.silver => 'silver',
   AssetType.forex => 'foreign currency',
+  AssetType.deposit => 'deposits',
 };

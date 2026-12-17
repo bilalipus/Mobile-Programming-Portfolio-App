@@ -33,6 +33,12 @@ abstract class PriceService {
   /// Price of one US-listed share or ETF in USD, e.g. AAPL or SPY.
   Future<double> usStockPriceUsd(String symbol);
 
+  /// Price of one coin in USD, e.g. BTC.
+  Future<double> cryptoPriceUsd(String symbol);
+
+  /// Price of one gram of silver in TRY.
+  Future<double> silverGramPriceTry();
+
   /// Last year of daily closes of one BIST share, in TRY.
   Future<DailyPrices> bistHistoryTry(String symbol);
 
@@ -44,6 +50,12 @@ abstract class PriceService {
 
   /// Last year of daily closes of one US-listed share or ETF, in USD.
   Future<DailyPrices> usStockHistoryUsd(String symbol);
+
+  /// Last year of daily closes of one coin, in USD.
+  Future<DailyPrices> cryptoHistoryUsd(String symbol);
+
+  /// Last year of daily gram silver prices, in TRY.
+  Future<DailyPrices> silverGramHistoryTry();
 
   /// True when the prices are sample values, not live market prices.
   bool get usingSampleData;

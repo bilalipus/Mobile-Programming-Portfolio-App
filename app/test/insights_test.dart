@@ -9,13 +9,18 @@ void main() {
   Map<AssetType, double> byType({
     double bist = 0,
     double us = 0,
+    double crypto = 0,
     double gold = 0,
     double forex = 0,
+    double deposit = 0,
   }) => {
     AssetType.bist: bist,
     AssetType.us: us,
+    AssetType.crypto: crypto,
     AssetType.gold: gold,
+    AssetType.silver: 0,
     AssetType.forex: forex,
+    AssetType.deposit: deposit,
   };
 
   PortfolioRisk riskAt(int level, double volatility) =>
@@ -40,7 +45,7 @@ void main() {
         'Riskier than your profile',
         'THYAO is 70% of your portfolio',
         'All your money is in BIST stocks',
-        '100% of your money is in stocks',
+        '100% of your money is in stocks and crypto',
       ]),
     );
     // Warnings come before tips.
@@ -70,7 +75,7 @@ void main() {
       titles(insights),
       containsAll([
         'You could take more risk',
-        'Only 0% of your money is in stocks',
+        'Only 0% of your money is in stocks and crypto',
       ]),
     );
   });
@@ -103,6 +108,39 @@ void main() {
     );
     // Only one type: the "one kind of asset" warning covers it.
     expect(titles(insights), contains('All your money is in BIST stocks'));
+  });
+
+  test('a cautious investor with a lot of crypto is warned', () {
+    final insights = buildInsights(
+      profileLevel: 3,
+      risk: null,
+      valueByType: byType(crypto: 30, deposit: 70),
+      holdings: const [
+        AllocationSlice('Deposit 45%', 70, AssetType.deposit),
+        AllocationSlice('BTC', 30),
+      ],
+    );
+    expect(titles(insights), contains('Crypto is 30% of your portfolio'));
+  });
+
+  test('a deposit counts as a lower-risk asset', () {
+    final insights = buildInsights(
+      profileLevel: 2,
+      risk: riskAt(2, 0.01),
+      valueByType: byType(deposit: 85, gold: 15),
+      holdings: const [
+        AllocationSlice('Deposit 45%', 85, AssetType.deposit),
+        AllocationSlice('Gram Gold', 15),
+      ],
+    );
+    // Stocks 0% vs about 10% for level 2: close enough, no tip; and a
+    // large deposit is not a concentration risk.
+    expect(
+      titles(insights).where(
+        (t) => t.contains('stocks and crypto') || t.contains('Deposit'),
+      ),
+      isEmpty,
+    );
   });
 
   test('no assets, no suggestions', () {

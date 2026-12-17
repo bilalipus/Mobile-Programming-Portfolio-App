@@ -24,6 +24,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
   AssetType _type = AssetType.bist;
   GoldUnit _goldUnit = GoldUnit.gram;
   String _currency = 'USD';
+  DateTime _depositStart = DateTime.now();
 
   @override
   void dispose() {
@@ -42,6 +43,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
     _symbolController.clear();
     _quantityController.clear();
     _priceController.clear();
+    _depositStart = DateTime.now();
   }
 
   Future<void> _submit() async {
@@ -51,14 +53,23 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       type: _type,
       symbol: switch (_type) {
-        AssetType.bist ||
-        AssetType.us => _symbolController.text.trim().toUpperCase(),
+        AssetType.bist || AssetType.us || AssetType.crypto =>
+          _symbolController.text.trim().toUpperCase(),
         AssetType.gold => 'GOLD',
+        AssetType.silver => 'SILVER',
         AssetType.forex => _currency,
+        AssetType.deposit => 'TRY',
       },
       quantity: _parse(_quantityController.text)!,
-      purchasePrice: _parse(_priceController.text)!,
+      // A deposit costs its principal: quantity ₺ at ₺1 each.
+      purchasePrice: _type == AssetType.deposit
+          ? 1
+          : _parse(_priceController.text)!,
       goldUnit: _type == AssetType.gold ? _goldUnit : null,
+      interestRate: _type == AssetType.deposit
+          ? _parse(_priceController.text)! / 100
+          : null,
+      startDate: _type == AssetType.deposit ? _depositStart : null,
     );
 
     FocusScope.of(context).unfocus(); // close the keyboard
@@ -88,17 +99,21 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
             padding: const EdgeInsets.all(24),
             children: [
               const _Label('Asset type'),
-              SegmentedButton<AssetType>(
-                showSelectedIcon: false,
-                segments: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
                   for (final type in AssetType.values)
-                    ButtonSegment(value: type, label: Text(type.label)),
+                    ChoiceChip(
+                      label: Text(type.label),
+                      selected: _type == type,
+                      showCheckmark: false,
+                      onSelected: (_) => setState(() {
+                        _type = type;
+                        _clearFields();
+                      }),
+                    ),
                 ],
-                selected: {_type},
-                onSelectionChanged: (selection) => setState(() {
-                  _type = selection.first;
-                  _clearFields();
-                }),
               ),
               const SizedBox(height: 24),
               ..._fieldsForType(),
@@ -124,6 +139,50 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
           _numberField(_quantityController, 'Quantity (shares)'),
           gap,
           _numberField(_priceController, 'Purchase price per share (₺)'),
+        ];
+      case AssetType.crypto:
+        return [
+          SymbolField(controller: _symbolController, market: AssetType.crypto),
+          gap,
+          _numberField(_quantityController, 'Quantity (coins)'),
+          gap,
+          _numberField(_priceController, 'Purchase price per coin (\$)'),
+          const SizedBox(height: 8),
+          _note('Crypto is tracked in dollars. Prices can swing a lot.'),
+        ];
+      case AssetType.silver:
+        return [
+          _numberField(_quantityController, 'Quantity (grams)'),
+          gap,
+          _numberField(_priceController, 'Purchase price per gram (₺)'),
+        ];
+      case AssetType.deposit:
+        return [
+          _numberField(_quantityController, 'Amount deposited (₺)'),
+          gap,
+          _numberField(
+            _priceController,
+            'Yearly interest rate (%)',
+            allowZero: true,
+          ),
+          gap,
+          InputDecorator(
+            decoration: const InputDecoration(labelText: 'Start date'),
+            child: InkWell(
+              onTap: _pickDepositStart,
+              child: Row(
+                children: [
+                  Expanded(child: Text(_formatDate(_depositStart))),
+                  const Icon(Icons.calendar_today_outlined, size: 18),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _note(
+            'Interest is added daily: amount × rate × days / 365. Use the '
+            'rate after tax to see what you will actually get.',
+          ),
         ];
       case AssetType.gold:
         final isGram = _goldUnit == GoldUnit.gram;
@@ -181,17 +240,38 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
           gap,
           _numberField(_priceController, 'Purchase price per share (\$)'),
           const SizedBox(height: 8),
-          Text(
-            'US stocks are tracked in dollars, so no exchange rate is needed.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
-          ),
+          _note('US stocks are tracked in dollars, so no exchange rate is needed.'),
         ];
     }
   }
 
-  Widget _numberField(TextEditingController controller, String label) {
+  Widget _note(String text) => Text(
+    text,
+    style: Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+  );
+
+  String _formatDate(DateTime d) =>
+      '${d.day.toString().padLeft(2, '0')}.'
+      '${d.month.toString().padLeft(2, '0')}.${d.year}';
+
+  Future<void> _pickDepositStart() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _depositStart,
+      firstDate: DateTime(now.year - 5),
+      lastDate: now,
+    );
+    if (picked != null) setState(() => _depositStart = picked);
+  }
+
+  Widget _numberField(
+    TextEditingController controller,
+    String label, {
+    bool allowZero = false,
+  }) {
     return TextFormField(
       controller: controller,
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -199,7 +279,9 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
       validator: (value) {
         final number = _parse(value ?? '');
         if (number == null) return 'Enter a number';
-        if (number <= 0) return 'Must be greater than 0';
+        if (number < 0 || (number == 0 && !allowZero)) {
+          return 'Must be greater than 0';
+        }
         return null;
       },
     );
