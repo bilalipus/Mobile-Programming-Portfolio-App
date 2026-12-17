@@ -45,7 +45,7 @@ void main() {
     final service = YahooPriceService(client: yahoo.client);
 
     expect(await service.bistPriceTry('thyao'), 310.5);
-    expect(await service.spyPriceUsd(), 650);
+    expect(await service.usStockPriceUsd('SPY'), 650);
     expect(await service.fxRateTry('USD'), 42);
     expect(await service.fxRateTry('EUR'), 48);
   });
@@ -65,7 +65,7 @@ void main() {
     final service = YahooPriceService(client: yahoo.client);
 
     await service.fxRateTry('USD');
-    await service.spyPriceUsd();
+    await service.usStockPriceUsd('SPY');
     await service.goldGramPriceTry(); // needs USDTRY=X again
 
     expect(yahoo.requested.where((s) => s == 'USDTRY=X'), hasLength(1));
@@ -77,7 +77,7 @@ void main() {
 
   test('a rate limit throws PriceFetchException', () async {
     final service = YahooPriceService(client: FakeYahoo({}).client);
-    expect(service.spyPriceUsd(), throwsA(isA<PriceFetchException>()));
+    expect(service.usStockPriceUsd('SPY'), throwsA(isA<PriceFetchException>()));
   });
 
   test('bad JSON throws PriceFetchException', () {
@@ -94,7 +94,7 @@ void main() {
       MockPriceService(),
     );
 
-    expect(await service.spyPriceUsd(), 650);
+    expect(await service.usStockPriceUsd('SPY'), 650);
     expect(service.usingSampleData, isFalse);
 
     expect(await service.bistPriceTry('THYAO'), 300); // MockPriceService
@@ -135,7 +135,7 @@ void main() {
       MockPriceService(),
     );
 
-    final history = await service.spyHistoryUsd();
+    final history = await service.usStockHistoryUsd('SPY');
     expect(history, hasLength(252));
     expect(service.usingSampleData, isTrue);
   });

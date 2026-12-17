@@ -27,11 +27,11 @@ abstract class PriceService {
   /// Price of one gram of gold in TRY.
   Future<double> goldGramPriceTry();
 
-  /// How many TRY one unit of the currency costs (USD or EUR).
+  /// How many TRY one unit of the currency costs (USD, EUR, GBP...).
   Future<double> fxRateTry(String currency);
 
-  /// Price of one SPY share in USD.
-  Future<double> spyPriceUsd();
+  /// Price of one US-listed share or ETF in USD, e.g. AAPL or SPY.
+  Future<double> usStockPriceUsd(String symbol);
 
   /// Last year of daily closes of one BIST share, in TRY.
   Future<DailyPrices> bistHistoryTry(String symbol);
@@ -39,11 +39,11 @@ abstract class PriceService {
   /// Last year of daily gram gold prices, in TRY.
   Future<DailyPrices> goldGramHistoryTry();
 
-  /// Last year of daily exchange rates (TRY per 1 USD or EUR).
+  /// Last year of daily exchange rates (TRY per 1 unit of the currency).
   Future<DailyPrices> fxHistoryTry(String currency);
 
-  /// Last year of daily SPY closes, in USD.
-  Future<DailyPrices> spyHistoryUsd();
+  /// Last year of daily closes of one US-listed share or ETF, in USD.
+  Future<DailyPrices> usStockHistoryUsd(String symbol);
 
   /// True when the prices are sample values, not live market prices.
   bool get usingSampleData;

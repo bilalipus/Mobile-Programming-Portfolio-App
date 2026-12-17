@@ -14,34 +14,58 @@ class MockPriceService implements PriceService {
   @override
   Future<double> goldGramPriceTry() async => 3000.0;
 
-  @override
-  Future<double> fxRateTry(String currency) async =>
-      currency == 'EUR' ? 37.0 : 34.0;
+  /// Sample TRY price of one unit of each currency.
+  static const _fxRates = {
+    'USD': 34.0,
+    'EUR': 37.0,
+    'GBP': 44.0,
+    'CHF': 39.0,
+    'JPY': 0.23,
+    'CAD': 25.0,
+    'AUD': 22.0,
+    'SAR': 9.0,
+  };
+
+  static const _usPrices = {
+    'SPY': 600.0,
+    'AAPL': 230.0,
+    'MSFT': 450.0,
+    'NVDA': 140.0,
+  };
 
   @override
-  Future<double> spyPriceUsd() async => 600.0;
+  Future<double> fxRateTry(String currency) async =>
+      _fxRates[currency] ?? 10.0;
+
+  @override
+  Future<double> usStockPriceUsd(String symbol) async =>
+      _usPrices[symbol] ?? 100.0; // any other symbol: $100
 
   // Sample histories: a made-up random walk per symbol, always the same.
   // The daily swing sizes are rough guesses, only meant to look plausible.
 
   @override
   Future<DailyPrices> bistHistoryTry(String symbol) async =>
-      _sampleHistory(symbol, start: 100, dailySwing: 0.020);
+      _sampleHistory(symbol, end: _bistPrices[symbol] ?? 100, dailySwing: 0.020);
 
   @override
   Future<DailyPrices> goldGramHistoryTry() async =>
-      _sampleHistory('GOLD', start: 3000, dailySwing: 0.010);
+      _sampleHistory('GOLD', end: 3000, dailySwing: 0.010);
 
   @override
   Future<DailyPrices> fxHistoryTry(String currency) async => _sampleHistory(
     currency,
-    start: currency == 'EUR' ? 37 : 34,
-    dailySwing: currency == 'EUR' ? 0.005 : 0.004,
+    end: _fxRates[currency] ?? 10,
+    dailySwing: currency == 'USD' ? 0.004 : 0.005,
   );
 
   @override
-  Future<DailyPrices> spyHistoryUsd() async =>
-      _sampleHistory('SPY', start: 600, dailySwing: 0.011);
+  Future<DailyPrices> usStockHistoryUsd(String symbol) async =>
+      _sampleHistory(
+        symbol,
+        end: _usPrices[symbol] ?? 100,
+        dailySwing: 0.011,
+      );
 
   @override
   bool get usingSampleData => true;
@@ -49,26 +73,37 @@ class MockPriceService implements PriceService {
   @override
   void beginRefresh() {}
 
-  /// 252 weekdays of prices that move randomly by about [dailySwing] a day.
+  /// The last 252 weekdays of prices that move randomly by about
+  /// [dailySwing] a day and end at [end].
   /// The seed comes from the symbol, so the same symbol always gets the
   /// same history.
   static DailyPrices _sampleHistory(
     String symbol, {
-    required double start,
+    required double end,
     required double dailySwing,
   }) {
     final random = Random(symbol.codeUnits.fold<int>(0, (a, b) => a + b));
-    final prices = <String, double>{};
-    var price = start;
-    var day = DateTime.utc(2025, 12, 1);
-    while (prices.length < 252) {
-      if (day.weekday <= DateTime.friday) {
-        prices[dayKey(day)] = price;
-        price *= 1 + dailySwing * _standardNormal(random);
-      }
-      day = day.add(const Duration(days: 1));
+    final walk = <double>[];
+    var price = 1.0;
+    // The 252 weekdays up to today, oldest first.
+    final now = DateTime.now().toUtc();
+    var day = DateTime.utc(now.year, now.month, now.day);
+    final days = <DateTime>[];
+    while (days.length < 252) {
+      if (day.weekday <= DateTime.friday) days.add(day);
+      day = day.subtract(const Duration(days: 1));
     }
-    return prices;
+    for (var i = 0; i < days.length; i++) {
+      walk.add(price);
+      price *= 1 + dailySwing * _standardNormal(random);
+    }
+    // Scale the walk so today's sample price matches the current one.
+    final scale = end / walk.last;
+    final ordered = days.reversed.toList();
+    return {
+      for (var i = 0; i < ordered.length; i++)
+        dayKey(ordered[i]): walk[i] * scale,
+    };
   }
 
   /// A normally distributed random number (Box–Muller method).

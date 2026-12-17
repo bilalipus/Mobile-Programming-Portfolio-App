@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
-import 'allocation_card.dart';
 import 'formatters.dart';
+import 'portfolio_summary_card.dart';
 import 'risk_check_card.dart';
 
 /// Home tab: total balance and the list of the user's assets.
@@ -30,7 +30,7 @@ class DashboardScreen extends StatelessWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(16),
                 children: [
-                  _BalanceCard(vm: vm),
+                  PortfolioSummaryCard(vm: vm),
                   if (vm.usingSamplePrices && vm.assets.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Row(
@@ -53,10 +53,8 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                   if (vm.assets.isNotEmpty) ...[
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     const RiskCheckCard(),
-                    const SizedBox(height: 16),
-                    AllocationCard(vm: vm),
                   ],
                   const SizedBox(height: 24),
                   Text('Your Assets', style: textTheme.titleMedium),
@@ -74,11 +72,7 @@ class DashboardScreen extends StatelessWidget {
                     )
                   else
                     for (final asset in vm.assets)
-                      _AssetTile(
-                        asset: asset,
-                        value: vm.valueOf(asset),
-                        profit: vm.profitOf(asset),
-                      ),
+                      _AssetTile(asset: asset, vm: vm),
                 ],
               ),
             ),
@@ -86,75 +80,20 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.vm});
+class _AssetTile extends StatelessWidget {
+  const _AssetTile({required this.asset, required this.vm});
 
+  final Asset asset;
   final AssetViewModel vm;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final isUp = vm.totalProfitTry >= 0;
-    final color = isUp ? AppColors.profit : AppColors.loss;
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Total Balance',
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              formatTry(vm.totalValueTry),
-              style: textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Arrow + sign + color, so the meaning never depends on color alone.
-            Row(
-              children: [
-                Icon(
-                  isUp ? Icons.arrow_upward : Icons.arrow_downward,
-                  size: 16,
-                  color: color,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  '${formatSignedTry(vm.totalProfitTry)} '
-                  '(${formatPercent(vm.totalProfitPercent)})',
-                  style: textTheme.bodyMedium?.copyWith(color: color),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AssetTile extends StatelessWidget {
-  const _AssetTile({
-    required this.asset,
-    required this.value,
-    required this.profit,
-  });
-
-  final Asset asset;
-  final double value;
-  final double profit;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final color = profit >= 0 ? AppColors.profit : AppColors.loss;
+    // US stocks show dollars; their lira value is in the subtitle.
+    final value = vm.valueInCurrency(asset);
+    final profit = vm.profitOf(asset);
+    final percent = vm.profitPercentOf(asset);
+    final color = (profit ?? 0) >= 0 ? AppColors.profit : AppColors.loss;
 
     // Swipe the card to the left to delete the asset.
     return Dismissible(
@@ -183,7 +122,8 @@ class _AssetTile extends StatelessWidget {
           title: Text(asset.displayName, style: textTheme.titleMedium),
           subtitle: Text(
             '${formatQuantity(asset.quantity)} ${asset.quantityUnit} · '
-            '${asset.type.label}',
+            '${asset.type.label}'
+            '${asset.isUsd ? ' · ≈ ${formatTry(vm.valueOf(asset))}' : ''}',
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -192,10 +132,18 @@ class _AssetTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(formatTry(value), style: textTheme.titleSmall),
               Text(
-                formatSignedTry(profit),
-                style: textTheme.bodySmall?.copyWith(color: color),
+                formatMoney(value, asset.currency),
+                style: textTheme.titleSmall,
+              ),
+              Text(
+                profit == null
+                    ? '—'
+                    : '${formatSignedMoney(profit, asset.currency)}'
+                          '${percent == null ? '' : ' (${formatPercent(percent)})'}',
+                style: textTheme.bodySmall?.copyWith(
+                  color: profit == null ? AppColors.textSecondary : color,
+                ),
               ),
             ],
           ),

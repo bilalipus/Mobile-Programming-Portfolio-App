@@ -107,8 +107,19 @@ void main() {
       await wait(const Duration(seconds: 2));
     }
 
+    /// Types a few letters in the Symbol field and taps the suggestion.
+    Future<void> pickSymbol(String typed, String symbol) async {
+      await type('Symbol', typed);
+      final suggestion = inForm(
+        find.descendant(of: find.byType(ListTile), matching: find.text(symbol)),
+      );
+      await waitFor(suggestion, seconds: 15);
+      await screenshot('search_$symbol');
+      await tap(suggestion);
+    }
+
     // BIST: 50 THYAO at ₺280
-    await type('Symbol', 'THYAO');
+    await pickSymbol('THY', 'THYAO');
     await type('Quantity (shares)', '50');
     await type('Purchase price per share (₺)', '280');
     await screenshot('add_asset_keyboard');
@@ -120,12 +131,20 @@ void main() {
     await type('Purchase price per gram (₺)', '3500');
     await submit();
 
-    // SPY: 5 shares at $600, bought when USD/TRY was 34
-    await tap(inForm(find.text('SPY')));
+    // US stock: 5 Apple shares at $200
+    await tap(inForm(find.text('US Stock')));
+    await pickSymbol('AAP', 'AAPL');
     await type('Quantity (shares)', '5');
-    await type('Purchase price per share (\$)', '600');
-    await type('USD/TRY rate at purchase', '34');
-    await screenshot('add_asset_spy');
+    await type('Purchase price per share (\$)', '200');
+    await screenshot('add_asset_us');
+    await submit();
+
+    // Forex: 1,000 GBP at ₺40
+    await tap(inForm(find.text('Forex')));
+    await tap(inForm(find.text('GBP')));
+    await type('Amount (GBP)', '1000');
+    await type('Purchase rate (₺ per 1 GBP)', '40');
+    await screenshot('add_asset_forex');
     await submit();
 
     // 4. Home with prices, allocation chart and risk check.
@@ -137,6 +156,11 @@ void main() {
       seconds: 60, // one year of prices for every asset
     );
     await screenshot('home_top');
+    await tap(find.text('1D'));
+    await screenshot('home_1d');
+    await tap(find.text('1W'));
+    await screenshot('home_1w');
+    await tap(find.text('All'));
     final homeList = find
         .descendant(of: find.byType(DashboardScreen), matching: find.byType(ListView))
         .first;

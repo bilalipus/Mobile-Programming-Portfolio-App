@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
 import '../models/asset.dart';
+import '../models/currency.dart';
 import '../viewmodels/asset_view_model.dart';
+import 'symbol_field.dart';
 
 /// Add Asset tab: a form whose fields change with the asset type.
 class AddAssetScreen extends StatefulWidget {
@@ -18,7 +20,6 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
   final _symbolController = TextEditingController();
   final _quantityController = TextEditingController();
   final _priceController = TextEditingController();
-  final _rateController = TextEditingController();
 
   AssetType _type = AssetType.bist;
   GoldUnit _goldUnit = GoldUnit.gram;
@@ -30,7 +31,6 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
     _symbolController.dispose();
     _quantityController.dispose();
     _priceController.dispose();
-    _rateController.dispose();
     super.dispose();
   }
 
@@ -42,7 +42,6 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
     _symbolController.clear();
     _quantityController.clear();
     _priceController.clear();
-    _rateController.clear();
   }
 
   Future<void> _submit() async {
@@ -52,17 +51,14 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       type: _type,
       symbol: switch (_type) {
-        AssetType.bist => _symbolController.text.trim().toUpperCase(),
+        AssetType.bist ||
+        AssetType.us => _symbolController.text.trim().toUpperCase(),
         AssetType.gold => 'GOLD',
         AssetType.forex => _currency,
-        AssetType.spy => 'SPY',
       },
       quantity: _parse(_quantityController.text)!,
       purchasePrice: _parse(_priceController.text)!,
       goldUnit: _type == AssetType.gold ? _goldUnit : null,
-      purchaseUsdTry: _type == AssetType.spy
-          ? _parse(_rateController.text)
-          : null,
     );
 
     FocusScope.of(context).unfocus(); // close the keyboard
@@ -123,7 +119,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
     switch (_type) {
       case AssetType.bist:
         return [
-          _textField(_symbolController, 'Symbol', hint: 'e.g. THYAO'),
+          SymbolField(controller: _symbolController, market: AssetType.bist),
           gap,
           _numberField(_quantityController, 'Quantity (shares)'),
           gap,
@@ -157,44 +153,42 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
       case AssetType.forex:
         return [
           const _Label('Currency'),
-          SegmentedButton<String>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: 'USD', label: Text('USD')),
-              ButtonSegment(value: 'EUR', label: Text('EUR')),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final currency in currencies)
+                ChoiceChip(
+                  label: Text(currency.code),
+                  tooltip: currency.name,
+                  selected: _currency == currency.code,
+                  showCheckmark: false,
+                  onSelected: (_) =>
+                      setState(() => _currency = currency.code),
+                ),
             ],
-            selected: {_currency},
-            onSelectionChanged: (selection) =>
-                setState(() => _currency = selection.first),
           ),
           gap,
           _numberField(_quantityController, 'Amount ($_currency)'),
           gap,
           _numberField(_priceController, 'Purchase rate (₺ per 1 $_currency)'),
         ];
-      case AssetType.spy:
+      case AssetType.us:
         return [
+          SymbolField(controller: _symbolController, market: AssetType.us),
+          gap,
           _numberField(_quantityController, 'Quantity (shares)'),
           gap,
           _numberField(_priceController, 'Purchase price per share (\$)'),
-          gap,
-          _numberField(_rateController, 'USD/TRY rate at purchase'),
+          const SizedBox(height: 8),
+          Text(
+            'US stocks are tracked in dollars, so no exchange rate is needed.',
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+          ),
         ];
     }
-  }
-
-  Widget _textField(
-    TextEditingController controller,
-    String label, {
-    String? hint,
-  }) {
-    return TextFormField(
-      controller: controller,
-      textCapitalization: TextCapitalization.characters,
-      decoration: InputDecoration(labelText: label, hintText: hint),
-      validator: (value) =>
-          (value == null || value.trim().isEmpty) ? 'Required' : null,
-    );
   }
 
   Widget _numberField(TextEditingController controller, String label) {

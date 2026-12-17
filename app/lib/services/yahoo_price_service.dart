@@ -69,7 +69,7 @@ class YahooPriceService implements PriceService {
       _price('${currency.toUpperCase()}TRY=X');
 
   @override
-  Future<double> spyPriceUsd() => _price('SPY');
+  Future<double> usStockPriceUsd(String symbol) => _price(symbol.toUpperCase());
 
   @override
   Future<DailyPrices> bistHistoryTry(String symbol) =>
@@ -87,7 +87,8 @@ class YahooPriceService implements PriceService {
       _history('${currency.toUpperCase()}TRY=X');
 
   @override
-  Future<DailyPrices> spyHistoryUsd() => _history('SPY');
+  Future<DailyPrices> usStockHistoryUsd(String symbol) =>
+      _history(symbol.toUpperCase());
 
   /// One year of daily closes of one Yahoo symbol, from the cache when fresh.
   Future<DailyPrices> _history(String yahooSymbol) {

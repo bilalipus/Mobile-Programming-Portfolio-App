@@ -8,6 +8,7 @@ import 'services/auth_service.dart';
 import 'services/fallback_price_service.dart';
 import 'services/mock_price_service.dart';
 import 'services/storage_service.dart';
+import 'services/symbol_search_service.dart';
 import 'services/yahoo_price_service.dart';
 import 'viewmodels/asset_view_model.dart';
 import 'viewmodels/auth_view_model.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
     // Provides the ViewModels to every screen below them.
     MultiProvider(
       providers: [
+        Provider(create: (_) => SymbolSearchService()),
         ChangeNotifierProvider(create: (_) => AuthViewModel(auth)),
         ChangeNotifierProvider(create: (_) => RiskViewModel(storage)..load()),
         ChangeNotifierProvider(

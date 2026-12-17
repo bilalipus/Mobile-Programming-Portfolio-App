@@ -2,20 +2,44 @@ import 'package:flutter/foundation.dart';
 
 import '../models/asset.dart';
 import '../models/portfolio_risk.dart';
+import '../models/return_period.dart';
 import '../services/price_service.dart';
 import '../services/storage_service.dart';
 import 'risk_math.dart';
 
-/// Holds the user's assets and calculates their current value in TRY.
+/// One slice of the allocation chart: a holding (or "Other") and its value.
+class AllocationSlice {
+  const AllocationSlice(this.label, this.valueTry);
+  final String label;
+  final double valueTry;
+}
+
+/// Holds the user's assets, prices them and calculates gains and risk.
+///
+/// US stocks are tracked in dollars: their value and gain are in USD, and
+/// they are converted to TRY at today's rate only for the totals.
 class AssetViewModel extends ChangeNotifier {
   AssetViewModel(this._storage, this._prices);
 
   final StorageService _storage;
   final PriceService _prices;
 
+  /// Holdings shown one by one in the chart; the rest become "Other".
+  static const maxChartSlices = 6;
+
   List<Asset> _assets = [];
-  final Map<String, double> _valuesTry = {}; // asset id -> current value
   bool _isLoading = true;
+
+  /// Asset id -> price of one unit now, in the asset's currency.
+  final Map<String, double> _unitPrice = {};
+
+  /// Asset id -> last year of daily unit prices, in the asset's currency.
+  final Map<String, DailyPrices> _history = {};
+
+  /// TRY per 1 USD today, to convert US stocks for the totals.
+  double _usdTry = 0;
+
+  ReturnPeriod _period = ReturnPeriod.all;
 
   PortfolioRisk? _portfolioRisk;
   bool _isCalculatingRisk = false;
@@ -23,6 +47,7 @@ class AssetViewModel extends ChangeNotifier {
 
   List<Asset> get assets => List.unmodifiable(_assets);
   bool get isLoading => _isLoading;
+  ReturnPeriod get period => _period;
 
   PortfolioRisk? get portfolioRisk => _portfolioRisk;
   bool get isCalculatingRisk => _isCalculatingRisk;
@@ -31,24 +56,114 @@ class AssetViewModel extends ChangeNotifier {
   /// True when live prices could not be loaded and sample prices are shown.
   bool get usingSamplePrices => _prices.usingSampleData;
 
-  double valueOf(Asset asset) => _valuesTry[asset.id] ?? 0;
-  double profitOf(Asset asset) => valueOf(asset) - asset.costTry;
+  void selectPeriod(ReturnPeriod period) {
+    _period = period;
+    notifyListeners();
+  }
+
+  // ---- Values ----
+
+  /// Current value in the asset's own currency (USD for US stocks).
+  double valueInCurrency(Asset asset) =>
+      asset.units * (_unitPrice[asset.id] ?? 0);
+
+  /// Current value in TRY.
+  double valueOf(Asset asset) => asset.isUsd
+      ? valueInCurrency(asset) * _usdTry
+      : valueInCurrency(asset);
 
   double get totalValueTry =>
       _assets.fold(0.0, (sum, asset) => sum + valueOf(asset));
-  double get totalCostTry =>
-      _assets.fold(0.0, (sum, asset) => sum + asset.costTry);
-  double get totalProfitTry => totalValueTry - totalCostTry;
-  double get totalProfitPercent =>
-      totalCostTry == 0 ? 0 : totalProfitTry / totalCostTry * 100;
 
-  /// Current value per asset type, for the allocation chart.
+  // ---- Gains ----
+
+  /// Gain over [period] (the selected one by default), in the asset's own
+  /// currency. Null while its past prices are not known yet.
+  double? profitOf(Asset asset, [ReturnPeriod? period]) {
+    final start = _startValue(asset, period ?? _period);
+    return start == null ? null : valueInCurrency(asset) - start;
+  }
+
+  /// [profitOf] as a percentage of the value at the start of the period.
+  double? profitPercentOf(Asset asset, [ReturnPeriod? period]) {
+    final start = _startValue(asset, period ?? _period);
+    if (start == null || start <= 0) return null;
+    return (valueInCurrency(asset) - start) / start * 100;
+  }
+
+  /// Gain in TRY, for the totals. A US stock's dollar gain is converted at
+  /// today's rate, so exchange rate moves do not count as stock gains.
+  double? profitTryOf(Asset asset, [ReturnPeriod? period]) {
+    final profit = profitOf(asset, period);
+    if (profit == null) return null;
+    return asset.isUsd ? profit * _usdTry : profit;
+  }
+
+  /// Total gain over the selected period, in TRY. Assets whose past
+  /// prices are not known yet are left out.
+  double get totalProfitTry => _assets.fold(
+    0.0,
+    (sum, asset) => sum + (profitTryOf(asset) ?? 0),
+  );
+
+  /// Total gain as a percentage of the portfolio's value at the start of
+  /// the period (for "All": what was paid).
+  double get totalProfitPercent {
+    var gain = 0.0;
+    var start = 0.0;
+    for (final asset in _assets) {
+      final profit = profitTryOf(asset);
+      if (profit == null) continue;
+      gain += profit;
+      start += valueOf(asset) - profit;
+    }
+    return start <= 0 ? 0 : gain / start * 100;
+  }
+
+  /// Value of the holding at the start of [period], in its own currency.
+  double? _startValue(Asset asset, ReturnPeriod period) {
+    if (period == ReturnPeriod.all) return asset.cost;
+    final history = _history[asset.id];
+    if (history == null) return null;
+    final price = priceAtStart(history, period);
+    return price == null ? null : asset.units * price;
+  }
+
+  // ---- Allocation ----
+
+  /// Current value per asset type.
   Map<AssetType, double> get valueByType => {
     for (final type in AssetType.values)
       type: _assets
           .where((asset) => asset.type == type)
           .fold(0.0, (sum, asset) => sum + valueOf(asset)),
   };
+
+  /// Value per holding, largest first, for the allocation chart. The same
+  /// holding bought twice is one slice; small ones are grouped as "Other".
+  List<AllocationSlice> get allocation {
+    final byHolding = <String, double>{};
+    for (final asset in _assets) {
+      byHolding.update(
+        asset.displayName,
+        (value) => value + valueOf(asset),
+        ifAbsent: () => valueOf(asset),
+      );
+    }
+    final slices = [
+      for (final entry in byHolding.entries)
+        if (entry.value > 0) AllocationSlice(entry.key, entry.value),
+    ]..sort((a, b) => b.valueTry.compareTo(a.valueTry));
+
+    if (slices.length <= maxChartSlices) return slices;
+    final shown = slices.take(maxChartSlices - 1).toList();
+    final other = slices
+        .skip(maxChartSlices - 1)
+        .fold(0.0, (sum, slice) => sum + slice.valueTry);
+    return [...shown, AllocationSlice('Other', other)];
+  }
+
+  // ---- Loading ----
 
   /// Reads saved assets when the app starts, then prices them.
   Future<void> load() async {
@@ -60,36 +175,58 @@ class AssetViewModel extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     _prices.beginRefresh();
+    await _updateUsdTry(force: true);
     for (final asset in _assets) {
-      _valuesTry[asset.id] = await _currentValueTry(asset);
+      _unitPrice[asset.id] = await _currentUnitPrice(asset);
     }
     _isLoading = false;
     notifyListeners();
-    await _updatePortfolioRisk();
+    await _updateHistoriesAndRisk();
   }
 
   Future<void> addAsset(Asset asset) async {
     _assets.add(asset);
     await _storage.saveAssets(_assets);
-    _valuesTry[asset.id] = await _currentValueTry(asset);
+    await _updateUsdTry();
+    _unitPrice[asset.id] = await _currentUnitPrice(asset);
     notifyListeners();
-    await _updatePortfolioRisk();
+    await _updateHistoriesAndRisk();
   }
 
   Future<void> deleteAsset(String id) async {
     _assets.removeWhere((asset) => asset.id == id);
-    _valuesTry.remove(id);
+    _unitPrice.remove(id);
+    _history.remove(id);
     await _storage.saveAssets(_assets);
     notifyListeners();
-    await _updatePortfolioRisk();
+    await _updateHistoriesAndRisk();
   }
 
-  /// Measures the portfolio's risk from one year of daily prices:
-  /// 1. each asset's daily price in TRY, on the days all assets have a price
-  /// 2. daily returns of each asset
-  /// 3. covariance matrix Σ and weights w (each asset's share of the value)
-  /// 4. σ = √(wᵀ Σ w) × √252, mapped to the 1–7 scale
-  Future<void> _updatePortfolioRisk() async {
+  Future<void> _updateUsdTry({bool force = false}) async {
+    if (!_assets.any((asset) => asset.isUsd)) return;
+    if (_usdTry > 0 && !force) return;
+    _usdTry = await _prices.fxRateTry('USD');
+  }
+
+  /// Price of one unit now, in the asset's currency.
+  Future<double> _currentUnitPrice(Asset asset) => switch (asset.type) {
+    AssetType.bist => _prices.bistPriceTry(asset.symbol),
+    AssetType.us => _prices.usStockPriceUsd(asset.symbol),
+    AssetType.gold => _prices.goldGramPriceTry(),
+    AssetType.forex => _prices.fxRateTry(asset.symbol),
+  };
+
+  /// One year of daily unit prices, in the asset's currency.
+  Future<DailyPrices> _unitHistory(Asset asset) => switch (asset.type) {
+    AssetType.bist => _prices.bistHistoryTry(asset.symbol),
+    AssetType.us => _prices.usStockHistoryUsd(asset.symbol),
+    AssetType.gold => _prices.goldGramHistoryTry(),
+    AssetType.forex => _prices.fxHistoryTry(asset.symbol),
+  };
+
+  /// Loads every asset's price history (for 1D / 1W gains), then
+  /// measures the portfolio's risk from it.
+  Future<void> _updateHistoriesAndRisk() async {
     if (_assets.isEmpty || totalValueTry <= 0) {
       _portfolioRisk = null;
       _riskError = null;
@@ -99,34 +236,18 @@ class AssetViewModel extends ChangeNotifier {
 
     _isCalculatingRisk = true;
     notifyListeners();
-    try {
-      final histories = [for (final asset in _assets) await _historyTry(asset)];
-      final commonDays =
-          histories
-              .map((history) => history.keys.toSet())
-              .reduce((a, b) => a.intersection(b))
-              .toList()
-            ..sort();
-
-      if (commonDays.length < 30) {
-        _portfolioRisk = null;
-        _riskError = 'Not enough price history to measure risk.';
-      } else {
-        final returns = [
-          for (final history in histories)
-            dailyReturns([for (final day in commonDays) history[day]!]),
-        ];
-        final weights = [
-          for (final asset in _assets) valueOf(asset) / totalValueTry,
-        ];
-        final volatility = annualVolatility(weights, covarianceMatrix(returns));
-        _portfolioRisk = PortfolioRisk(
-          annualVolatility: volatility,
-          riskClass: riskClassForVolatility(volatility),
-          days: commonDays.length,
-        );
-        _riskError = null;
+    for (final asset in _assets) {
+      try {
+        _history[asset.id] = await _unitHistory(asset);
+      } catch (e) {
+        debugPrint('History for ${asset.displayName} failed: $e');
+        _history.remove(asset.id);
       }
+    }
+    notifyListeners(); // 1D / 1W gains can be shown now
+
+    try {
+      await _measureRisk();
     } catch (e) {
       debugPrint('Portfolio risk failed: $e');
       _portfolioRisk = null;
@@ -136,30 +257,52 @@ class AssetViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// One year of daily prices of one asset, in TRY.
-  /// Only the price changes matter, so the unit (gram, coin) does not.
-  Future<DailyPrices> _historyTry(Asset asset) async => switch (asset.type) {
-    AssetType.bist => await _prices.bistHistoryTry(asset.symbol),
-    AssetType.gold => await _prices.goldGramHistoryTry(),
-    AssetType.forex => await _prices.fxHistoryTry(asset.symbol),
-    AssetType.spy => combineDaily(
-      await _prices.spyHistoryUsd(),
-      await _prices.fxHistoryTry('USD'),
-      (spyUsd, usdTry) => spyUsd * usdTry,
-    ),
-  };
+  /// Measures the portfolio's risk from one year of daily prices:
+  /// 1. each asset's daily price in TRY, on the days all assets have a price
+  /// 2. daily returns of each asset
+  /// 3. covariance matrix Σ and weights w (each asset's share of the value)
+  /// 4. σ = √(wᵀ Σ w) × √252, mapped to the 1–7 scale
+  Future<void> _measureRisk() async {
+    if (_assets.any((asset) => _history[asset.id] == null)) {
+      throw StateError('missing price history');
+    }
+    final histories = [for (final asset in _assets) await _historyTry(asset)];
+    final commonDays =
+        histories
+            .map((history) => history.keys.toSet())
+            .reduce((a, b) => a.intersection(b))
+            .toList()
+          ..sort();
 
-  /// Current value of one asset in TRY.
-  Future<double> _currentValueTry(Asset asset) async => switch (asset.type) {
-    AssetType.bist => asset.quantity * await _prices.bistPriceTry(asset.symbol),
-    AssetType.gold =>
-      asset.quantity *
-          asset.goldUnit!.gramsOfPureGold *
-          await _prices.goldGramPriceTry(),
-    AssetType.forex => asset.quantity * await _prices.fxRateTry(asset.symbol),
-    AssetType.spy =>
-      asset.quantity *
-          await _prices.spyPriceUsd() *
-          await _prices.fxRateTry('USD'),
-  };
+    if (commonDays.length < 30) {
+      _portfolioRisk = null;
+      _riskError = 'Not enough price history to measure risk.';
+      return;
+    }
+    final returns = [
+      for (final history in histories)
+        dailyReturns([for (final day in commonDays) history[day]!]),
+    ];
+    final weights = [
+      for (final asset in _assets) valueOf(asset) / totalValueTry,
+    ];
+    final volatility = annualVolatility(weights, covarianceMatrix(returns));
+    _portfolioRisk = PortfolioRisk(
+      annualVolatility: volatility,
+      riskClass: riskClassForVolatility(volatility),
+      days: commonDays.length,
+    );
+    _riskError = null;
+  }
+
+  /// One year of daily prices of one asset, in TRY. Risk is measured in
+  /// lira, so a US stock's history is combined with the USD/TRY rate.
+  /// Only the price changes matter, so the unit (gram, coin) does not.
+  Future<DailyPrices> _historyTry(Asset asset) async => asset.isUsd
+      ? combineDaily(
+          _history[asset.id]!,
+          await _prices.fxHistoryTry('USD'),
+          (priceUsd, usdTry) => priceUsd * usdTry,
+        )
+      : _history[asset.id]!;
 }

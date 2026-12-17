@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:riskfolio/models/asset.dart';
+import 'package:riskfolio/models/return_period.dart';
 import 'package:riskfolio/services/mock_price_service.dart';
 import 'package:riskfolio/services/storage_service.dart';
 import 'package:riskfolio/viewmodels/asset_view_model.dart';
@@ -34,23 +35,81 @@ void main() {
     expect(vm.totalValueTry, closeTo(2 * 1.75 * 0.916 * 3000, 0.001));
   });
 
-  test('SPY profit includes the exchange rate change', () async {
+  test('US stocks are valued and gain in dollars', () async {
     final vm = await newViewModel();
-    await vm.addAsset(
-      const Asset(
-        id: '1',
-        type: AssetType.spy,
-        symbol: 'SPY',
-        quantity: 1,
-        purchasePrice: 500, // bought at $500
-        purchaseUsdTry: 30, // when 1 USD was ₺30
-      ),
+    const apple = Asset(
+      id: '1',
+      type: AssetType.us,
+      symbol: 'AAPL',
+      quantity: 2,
+      purchasePrice: 200, // bought at \$200
     );
+    await vm.addAsset(apple);
 
-    // cost: 1 × 500 × 30 = ₺15,000; now: 1 × 600 × 34 = ₺20,400
-    expect(vm.totalCostTry, 15000);
-    expect(vm.totalValueTry, 20400);
-    expect(vm.totalProfitTry, 5400);
+    // Sample prices: AAPL \$230, 1 USD = ₺34.
+    expect(vm.valueInCurrency(apple), 460);
+    expect(vm.profitOf(apple, ReturnPeriod.all), 60); // dollars
+    expect(vm.totalValueTry, 460 * 34);
+    // The total converts the dollar gain at today's rate.
+    expect(vm.totalProfitTry, 60 * 34);
+    expect(vm.totalProfitPercent, closeTo(60 / 400 * 100, 1e-9));
+  });
+
+  test('old SPY entries still load as US stocks', () {
+    final asset = Asset.fromJson({
+      'id': '1',
+      'type': 'spy',
+      'symbol': 'SPY',
+      'quantity': 1,
+      'purchasePrice': 500,
+      'goldUnit': null,
+      'purchaseUsdTry': 30,
+    });
+    expect(asset.type, AssetType.us);
+    expect(asset.currency, 'USD');
+  });
+
+  test('daily and weekly gains come from the price history', () async {
+    final vm = await newViewModel();
+    const thy = Asset(
+      id: '1',
+      type: AssetType.bist,
+      symbol: 'THYAO',
+      quantity: 10,
+      purchasePrice: 280,
+    );
+    await vm.addAsset(thy);
+
+    for (final period in [ReturnPeriod.day, ReturnPeriod.week]) {
+      vm.selectPeriod(period);
+      final profit = vm.profitOf(thy);
+      expect(profit, isNotNull, reason: period.label);
+      expect(vm.totalProfitTry, closeTo(profit!, 1e-9));
+    }
+    vm.selectPeriod(ReturnPeriod.all);
+    expect(vm.totalProfitTry, 10 * (300 - 280));
+  });
+
+  test('chart groups small holdings as Other', () async {
+    final vm = await newViewModel();
+    for (var i = 0; i < 8; i++) {
+      await vm.addAsset(
+        Asset(
+          id: '$i',
+          type: AssetType.forex,
+          symbol: ['USD', 'EUR', 'GBP', 'CHF', 'JPY', 'CAD', 'AUD', 'SAR'][i],
+          quantity: 100,
+          purchasePrice: 1,
+        ),
+      );
+    }
+    final slices = vm.allocation;
+    expect(slices, hasLength(AssetViewModel.maxChartSlices));
+    expect(slices.last.label, 'Other');
+    expect(
+      slices.fold(0.0, (sum, slice) => sum + slice.valueTry),
+      closeTo(vm.totalValueTry, 1e-6),
+    );
   });
 
   test('assets are saved and loaded back', () async {

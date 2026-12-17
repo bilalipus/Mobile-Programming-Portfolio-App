@@ -1,9 +1,9 @@
-/// The four asset types listed in the README.
+/// The four asset types the app tracks.
 enum AssetType {
   bist('BIST'),
+  us('US Stock'), // any US-listed share or ETF, e.g. AAPL, SPY
   gold('Gold'),
-  forex('Forex'),
-  spy('SPY');
+  forex('Forex');
 
   const AssetType(this.label);
   final String label;
@@ -37,35 +37,44 @@ class Asset {
   final String id;
   final AssetType type;
 
-  /// BIST: ticker (THYAO). Forex: USD or EUR. Gold: GOLD. SPY: SPY.
+  /// BIST: ticker (THYAO). US: ticker (AAPL). Forex: USD, EUR...
+  /// Gold: GOLD.
   final String symbol;
 
   /// Shares, grams, coins or currency amount, depending on the type.
   final double quantity;
 
-  /// Price paid per unit: in USD for SPY, in TRY for everything else.
+  /// Price paid per unit, in the asset's [currency].
   final double purchasePrice;
 
   /// Only for gold.
   final GoldUnit? goldUnit;
 
-  /// Only for SPY: the USD/TRY rate on the day it was bought.
+  /// Older SPY entries saved the USD/TRY rate on the day they were bought.
+  /// No longer asked: US stocks are tracked in dollars.
   final double? purchaseUsdTry;
 
-  /// What the user paid, in TRY.
-  double get costTry => type == AssetType.spy
-      ? quantity * purchasePrice * (purchaseUsdTry ?? 0)
-      : quantity * purchasePrice;
+  /// US stocks are priced and tracked in USD, everything else in TRY.
+  bool get isUsd => type == AssetType.us;
+  String get currency => isUsd ? 'USD' : 'TRY';
+
+  /// How many price units the holding is: shares, grams of pure gold or
+  /// currency units. Value = units × price of one unit.
+  double get units =>
+      type == AssetType.gold ? quantity * goldUnit!.gramsOfPureGold : quantity;
+
+  /// What the user paid, in the asset's [currency].
+  double get cost => quantity * purchasePrice;
 
   String get displayName => switch (type) {
     AssetType.bist => symbol,
     AssetType.gold => '${goldUnit!.label} Gold',
     AssetType.forex => symbol,
-    AssetType.spy => 'SPY',
+    AssetType.us => symbol,
   };
 
   String get quantityUnit => switch (type) {
-    AssetType.bist || AssetType.spy => 'shares',
+    AssetType.bist || AssetType.us => 'shares',
     AssetType.gold => goldUnit == GoldUnit.gram ? 'g' : 'pcs',
     AssetType.forex => symbol,
   };
@@ -84,7 +93,10 @@ class Asset {
   /// Rebuilds an asset from the stored JSON map.
   factory Asset.fromJson(Map<String, dynamic> json) => Asset(
     id: json['id'] as String,
-    type: AssetType.values.byName(json['type'] as String),
+    // Before US stocks, the only US asset was saved as type 'spy'.
+    type: json['type'] == 'spy'
+        ? AssetType.us
+        : AssetType.values.byName(json['type'] as String),
     symbol: json['symbol'] as String,
     quantity: (json['quantity'] as num).toDouble(),
     purchasePrice: (json['purchasePrice'] as num).toDouble(),

@@ -46,7 +46,8 @@ class FallbackPriceService implements PriceService {
       _try((s) => s.fxRateTry(currency), currency);
 
   @override
-  Future<double> spyPriceUsd() => _try((s) => s.spyPriceUsd(), 'SPY');
+  Future<double> usStockPriceUsd(String symbol) =>
+      _try((s) => s.usStockPriceUsd(symbol), symbol);
 
   @override
   Future<DailyPrices> bistHistoryTry(String symbol) =>
@@ -61,6 +62,6 @@ class FallbackPriceService implements PriceService {
       _try((s) => s.fxHistoryTry(currency), '$currency history');
 
   @override
-  Future<DailyPrices> spyHistoryUsd() =>
-      _try((s) => s.spyHistoryUsd(), 'SPY history');
+  Future<DailyPrices> usStockHistoryUsd(String symbol) =>
+      _try((s) => s.usStockHistoryUsd(symbol), '$symbol history');
 }
