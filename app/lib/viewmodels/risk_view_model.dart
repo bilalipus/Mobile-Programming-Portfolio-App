@@ -25,6 +25,7 @@ class RiskViewModel extends ChangeNotifier {
   bool _isLoading = true;
   UserProfile? _profile;
   bool _showingResult = false;
+  bool _isRetaking = false;
   int _currentIndex = 0;
   late List<int?> _answers = List<int?>.filled(questions.length, null);
 
@@ -32,6 +33,9 @@ class RiskViewModel extends ChangeNotifier {
   UserProfile? get profile => _profile;
   bool get hasProfile => _profile != null;
   bool get showingResult => _showingResult;
+
+  /// True while a user who already has a score takes the test again.
+  bool get isRetaking => _isRetaking;
 
   int get currentIndex => _currentIndex;
   RiskQuestion get currentQuestion => questions[_currentIndex];
@@ -66,6 +70,20 @@ class RiskViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Starts the test again from the first question (from Profile).
+  /// The old score stays saved until the new test is finished.
+  void startRetake() {
+    _isRetaking = true;
+    _currentIndex = 0;
+    _answers = List<int?>.filled(questions.length, null);
+    notifyListeners();
+  }
+
+  void cancelRetake() {
+    _isRetaking = false;
+    notifyListeners();
+  }
+
   /// Calculates the score, saves it on the device and shows the result.
   Future<void> finishTest() async {
     if (_answers.contains(null)) return;
@@ -73,6 +91,7 @@ class RiskViewModel extends ChangeNotifier {
     final score = calculateRiskScore(points);
     await _storage.saveRiskScore(score);
     _profile = UserProfile(riskScore: score);
+    _isRetaking = false;
     _showingResult = true;
     notifyListeners();
   }

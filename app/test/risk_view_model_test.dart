@@ -41,4 +41,27 @@ void main() {
     expect(vm.profile!.riskScore, 7);
     expect(await StorageService().loadRiskScore(), 7);
   });
+
+  test('retaking the test keeps the old score until it is finished', () async {
+    SharedPreferences.setMockInitialValues({'risk_score': 3});
+    final vm = RiskViewModel(StorageService());
+    await vm.load();
+
+    vm.startRetake();
+    expect(vm.isRetaking, isTrue);
+    expect(vm.profile!.riskScore, 3);
+
+    vm.cancelRetake();
+    expect(vm.isRetaking, isFalse);
+    expect(vm.profile!.riskScore, 3);
+
+    vm.startRetake();
+    for (var i = 0; i < vm.questions.length; i++) {
+      vm.selectOption(0); // the most cautious answer
+      vm.nextQuestion();
+    }
+    await vm.finishTest();
+    expect(vm.isRetaking, isFalse);
+    expect(vm.profile!.riskScore, 1);
+  });
 }

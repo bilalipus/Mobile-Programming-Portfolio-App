@@ -1,3 +1,23 @@
+/// Daily closing prices, keyed by day ('2026-12-16' -> 312.5).
+typedef DailyPrices = Map<String, double>;
+
+/// '2026-12-16' for a date; the key used in [DailyPrices].
+String dayKey(DateTime date) =>
+    '${date.year.toString().padLeft(4, '0')}-'
+    '${date.month.toString().padLeft(2, '0')}-'
+    '${date.day.toString().padLeft(2, '0')}';
+
+/// Combines two price series on the days both have a price,
+/// e.g. SPY in USD × USD/TRY = SPY in TRY.
+DailyPrices combineDaily(
+  DailyPrices a,
+  DailyPrices b,
+  double Function(double a, double b) combine,
+) => {
+  for (final day in a.keys)
+    if (b.containsKey(day)) day: combine(a[day]!, b[day]!),
+};
+
 /// Where market prices come from. The app only talks to this interface,
 /// so the source can change without touching the screens.
 abstract class PriceService {
@@ -12,6 +32,18 @@ abstract class PriceService {
 
   /// Price of one SPY share in USD.
   Future<double> spyPriceUsd();
+
+  /// Last year of daily closes of one BIST share, in TRY.
+  Future<DailyPrices> bistHistoryTry(String symbol);
+
+  /// Last year of daily gram gold prices, in TRY.
+  Future<DailyPrices> goldGramHistoryTry();
+
+  /// Last year of daily exchange rates (TRY per 1 USD or EUR).
+  Future<DailyPrices> fxHistoryTry(String currency);
+
+  /// Last year of daily SPY closes, in USD.
+  Future<DailyPrices> spyHistoryUsd();
 
   /// True when the prices are sample values, not live market prices.
   bool get usingSampleData;

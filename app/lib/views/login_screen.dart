@@ -43,9 +43,7 @@ class LoginScreen extends StatelessWidget {
                 Text(
                   vm.error!,
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.loss,
-                  ),
+                  style: textTheme.bodyMedium?.copyWith(color: AppColors.loss),
                 ),
                 const SizedBox(height: 12),
               ],

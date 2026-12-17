@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riskfolio/services/mock_price_service.dart';
 import 'package:riskfolio/services/storage_service.dart';
 import 'package:riskfolio/viewmodels/asset_view_model.dart';
+import 'package:riskfolio/viewmodels/auth_view_model.dart';
+import 'package:riskfolio/viewmodels/risk_view_model.dart';
 import 'package:riskfolio/views/main_shell.dart';
 
 void main() {
@@ -13,13 +15,19 @@ void main() {
     WidgetTester tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    final storage = StorageService();
 
     // MainShell is tested without AppTheme, because Google Fonts
     // cannot download Inter inside a test.
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (_) =>
-            AssetViewModel(StorageService(), MockPriceService())..load(),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => AuthViewModel(null)),
+          ChangeNotifierProvider(create: (_) => RiskViewModel(storage)..load()),
+          ChangeNotifierProvider(
+            create: (_) => AssetViewModel(storage, MockPriceService())..load(),
+          ),
+        ],
         child: const MaterialApp(home: MainShell()),
       ),
     );
@@ -31,5 +39,6 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Profile'), findsOneWidget);
+    expect(find.text('Retake Risk Test'), findsOneWidget);
   });
 }

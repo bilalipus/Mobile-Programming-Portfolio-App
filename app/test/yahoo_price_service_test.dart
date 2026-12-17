@@ -77,10 +77,7 @@ void main() {
 
   test('a rate limit throws PriceFetchException', () async {
     final service = YahooPriceService(client: FakeYahoo({}).client);
-    expect(
-      service.spyPriceUsd(),
-      throwsA(isA<PriceFetchException>()),
-    );
+    expect(service.spyPriceUsd(), throwsA(isA<PriceFetchException>()));
   });
 
   test('bad JSON throws PriceFetchException', () {
@@ -106,5 +103,40 @@ void main() {
     // A new refresh starts clean again.
     service.beginRefresh();
     expect(service.usingSampleData, isFalse);
+  });
+
+  test('reads daily closes and skips days without a close', () {
+    final body = jsonEncode({
+      'chart': {
+        'result': [
+          {
+            'meta': {'gmtoffset': 10800}, // Istanbul, UTC+3
+            'timestamp': [1765864800, 1765951200, 1766037600],
+            'indicators': {
+              'quote': [
+                {
+                  'close': [310.0, null, 315.5],
+                },
+              ],
+            },
+          },
+        ],
+        'error': null,
+      },
+    });
+
+    final history = YahooPriceService.parseChartHistory(body, 'THYAO.IS');
+    expect(history, {'2025-12-16': 310.0, '2025-12-18': 315.5});
+  });
+
+  test('history falls back to sample prices when Yahoo fails', () async {
+    final service = FallbackPriceService(
+      YahooPriceService(client: FakeYahoo({}).client), // always 429
+      MockPriceService(),
+    );
+
+    final history = await service.spyHistoryUsd();
+    expect(history, hasLength(252));
+    expect(service.usingSampleData, isTrue);
   });
 }

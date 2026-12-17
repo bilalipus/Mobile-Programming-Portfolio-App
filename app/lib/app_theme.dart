@@ -12,6 +12,13 @@ class AppColors {
   static const loss = Color(0xFFEF4444); // Danger Red
   static const textPrimary = Color(0xFFF8FAFC);
   static const textSecondary = Color(0xFF94A3B8);
+
+  // Asset allocation chart, one color per asset type.
+  // Green and red are not used here: they stay reserved for profit and loss.
+  static const chartBist = Color(0xFF3B82F6);
+  static const chartGold = gold;
+  static const chartForex = Color(0xFFA78BFA);
+  static const chartSpy = Color(0xFF22D3EE);
 }
 
 /// The single dark theme used across the whole app.

@@ -83,7 +83,7 @@ class _StartGate extends StatelessWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (vm.showingResult) return const RiskResultScreen();
-    if (!vm.hasProfile) return const RiskTestScreen();
+    if (!vm.hasProfile || vm.isRetaking) return const RiskTestScreen();
     return const MainShell();
   }
 }

@@ -25,6 +25,12 @@ class RiskTestScreen extends StatelessWidget {
                 icon: const Icon(Icons.arrow_back),
                 onPressed: vm.previousQuestion,
               )
+            // On the first question of a retake, let the user leave the test.
+            : vm.isRetaking
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: vm.cancelRetake,
+              )
             : null,
       ),
       body: SafeArea(

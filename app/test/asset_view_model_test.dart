@@ -90,4 +90,50 @@ void main() {
     final reopened = await newViewModel();
     expect(reopened.assets, isEmpty);
   });
+
+  test('portfolio risk is measured after an asset is added', () async {
+    final vm = await newViewModel();
+    expect(vm.portfolioRisk, isNull); // nothing to measure yet
+
+    await vm.addAsset(
+      const Asset(
+        id: '1',
+        type: AssetType.bist,
+        symbol: 'THYAO',
+        quantity: 10,
+        purchasePrice: 280,
+      ),
+    );
+
+    final risk = vm.portfolioRisk!;
+    expect(risk.days, 252); // the sample history has 252 weekdays
+    // Sample BIST prices swing about 2% a day: ≈ 32% a year, class 7.
+    expect(risk.annualVolatility, greaterThan(0.25));
+    expect(risk.riskClass, 7);
+  });
+
+  test('allocation adds up values per asset type', () async {
+    final vm = await newViewModel();
+    await vm.addAsset(
+      const Asset(
+        id: '1',
+        type: AssetType.forex,
+        symbol: 'USD',
+        quantity: 100,
+        purchasePrice: 30,
+      ),
+    );
+    await vm.addAsset(
+      const Asset(
+        id: '2',
+        type: AssetType.forex,
+        symbol: 'EUR',
+        quantity: 100,
+        purchasePrice: 35,
+      ),
+    );
+
+    expect(vm.valueByType[AssetType.forex], 100 * 34 + 100 * 37);
+    expect(vm.valueByType[AssetType.gold], 0);
+  });
 }

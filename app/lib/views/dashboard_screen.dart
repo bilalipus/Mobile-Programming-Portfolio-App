@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
+import 'allocation_card.dart';
 import 'formatters.dart';
+import 'risk_check_card.dart';
 
 /// Home tab: total balance and the list of the user's assets.
 class DashboardScreen extends StatelessWidget {
@@ -19,53 +21,66 @@ class DashboardScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Home')),
       body: vm.isLoading && vm.assets.isEmpty
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                _BalanceCard(vm: vm),
-                if (vm.usingSamplePrices && vm.assets.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.info_outline,
-                        size: 16,
-                        color: AppColors.gold,
-                      ),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'Live prices unavailable, showing sample prices.',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: AppColors.textSecondary,
+          // Pull down to load fresh prices.
+          : RefreshIndicator(
+              color: AppColors.gold,
+              onRefresh: vm.refreshPrices,
+              child: ListView(
+                // Lets the pull work even when the list is shorter than the screen.
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(16),
+                children: [
+                  _BalanceCard(vm: vm),
+                  if (vm.usingSamplePrices && vm.assets.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.info_outline,
+                          size: 16,
+                          color: AppColors.gold,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Live prices unavailable, showing sample prices.',
+                            style: textTheme.bodySmall?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
+                      ],
+                    ),
+                  ],
+                  if (vm.assets.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    const RiskCheckCard(),
+                    const SizedBox(height: 16),
+                    AllocationCard(vm: vm),
+                  ],
+                  const SizedBox(height: 24),
+                  Text('Your Assets', style: textTheme.titleMedium),
+                  const SizedBox(height: 12),
+                  if (vm.assets.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 32),
+                      child: Text(
+                        'No assets yet.\nAdd your first one from the Add Asset tab.',
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
-                    ],
-                  ),
+                    )
+                  else
+                    for (final asset in vm.assets)
+                      _AssetTile(
+                        asset: asset,
+                        value: vm.valueOf(asset),
+                        profit: vm.profitOf(asset),
+                      ),
                 ],
-                const SizedBox(height: 24),
-                Text('Your Assets', style: textTheme.titleMedium),
-                const SizedBox(height: 12),
-                if (vm.assets.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32),
-                    child: Text(
-                      'No assets yet.\nAdd your first one from the Add Asset tab.',
-                      textAlign: TextAlign.center,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  )
-                else
-                  for (final asset in vm.assets)
-                    _AssetTile(
-                      asset: asset,
-                      value: vm.valueOf(asset),
-                      profit: vm.profitOf(asset),
-                    ),
-              ],
+              ),
             ),
     );
   }

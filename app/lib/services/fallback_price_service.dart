@@ -23,10 +23,7 @@ class FallbackPriceService implements PriceService {
     fallback.beginRefresh();
   }
 
-  Future<double> _try(
-    Future<double> Function(PriceService s) ask,
-    String what,
-  ) async {
+  Future<T> _try<T>(Future<T> Function(PriceService s) ask, String what) async {
     try {
       return await ask(primary);
     } catch (e) {
@@ -50,4 +47,20 @@ class FallbackPriceService implements PriceService {
 
   @override
   Future<double> spyPriceUsd() => _try((s) => s.spyPriceUsd(), 'SPY');
+
+  @override
+  Future<DailyPrices> bistHistoryTry(String symbol) =>
+      _try((s) => s.bistHistoryTry(symbol), '$symbol history');
+
+  @override
+  Future<DailyPrices> goldGramHistoryTry() =>
+      _try((s) => s.goldGramHistoryTry(), 'gold history');
+
+  @override
+  Future<DailyPrices> fxHistoryTry(String currency) =>
+      _try((s) => s.fxHistoryTry(currency), '$currency history');
+
+  @override
+  Future<DailyPrices> spyHistoryUsd() =>
+      _try((s) => s.spyHistoryUsd(), 'SPY history');
 }
