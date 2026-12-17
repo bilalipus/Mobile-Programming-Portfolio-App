@@ -65,6 +65,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
           : null,
     );
 
+    FocusScope.of(context).unfocus(); // close the keyboard
     await context.read<AssetViewModel>().addAsset(asset);
 
     // The screen may have closed while we were waiting.
@@ -78,10 +79,16 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Add Asset')),
-      body: SafeArea(
+      // iOS number pads have no return key: tapping outside a field or
+      // scrolling the form closes the keyboard.
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: SafeArea(
         child: Form(
           key: _formKey,
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(24),
             children: [
               const _Label('Asset type'),
@@ -104,6 +111,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
