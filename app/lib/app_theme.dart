@@ -46,6 +46,10 @@ class AppTheme {
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
+        // Keep the navy color when content scrolls under the app bar
+        // (Material 3 would tint it grey).
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         centerTitle: false,
       ),
       navigationBarTheme: NavigationBarThemeData(

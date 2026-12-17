@@ -82,8 +82,20 @@ class _StartGate extends StatelessWidget {
     if (vm.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    if (vm.showingResult) return const RiskResultScreen();
-    if (!vm.hasProfile || vm.isRetaking) return const RiskTestScreen();
-    return const MainShell();
+    if (!vm.hasProfile) {
+      return vm.showingResult
+          ? const RiskResultScreen()
+          : const RiskTestScreen();
+    }
+    // MainShell stays underneath a retake, so the user comes back to the
+    // tab they left (Profile) instead of starting over on Home.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const MainShell(),
+        if (vm.isRetaking) const RiskTestScreen(),
+        if (vm.showingResult) const RiskResultScreen(),
+      ],
+    );
   }
 }
