@@ -1,17 +1,44 @@
+import 'dart:math';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/risk_question.dart';
 import '../models/user_profile.dart';
 import '../services/storage_service.dart';
 
-/// Turns the answers of the risk test into a score from 1 to 7.
+/// Ability, willingness and the resulting risk level.
+typedef RiskProfileResult = ({int capacity, int tolerance, int score});
+
+/// Turns the answers of the risk test into a level from 1 to 7.
 ///
-/// Each answer is worth 1, 2 or 3 points. With n questions the total is
-/// between n and 3n, and it is mapped linearly onto the 1–7 scale.
-int calculateRiskScore(List<int> points) {
-  final n = points.length;
-  final total = points.fold(0, (sum, p) => sum + p);
-  return (1 + (total - n) * 6 / (2 * n)).round();
+/// Every answer supports a risk level (its points). For each dimension
+/// the levels are averaged and rounded:
+///   capacity  = ability to take risk (age, time, savings, income)
+///   tolerance = willingness to take risk (loss limits, reactions, goals)
+/// The profile is the LOWER of the two: someone who wants risk but cannot
+/// afford a loss, or who can afford it but would panic, should not get a
+/// risky portfolio.
+RiskProfileResult calculateRiskProfile(
+  List<RiskQuestion> questions,
+  List<int> answers,
+) {
+  int levelOf(RiskDimension dimension) {
+    final points = [
+      for (var i = 0; i < questions.length; i++)
+        if (questions[i].dimension == dimension)
+          questions[i].options[answers[i]].points,
+    ];
+    final average = points.reduce((a, b) => a + b) / points.length;
+    return min(7, max(1, average.round()));
+  }
+
+  final capacity = levelOf(RiskDimension.capacity);
+  final tolerance = levelOf(RiskDimension.tolerance);
+  return (
+    capacity: capacity,
+    tolerance: tolerance,
+    score: capacity < tolerance ? capacity : tolerance,
+  );
 }
 
 /// State and logic of the risk test. Screens read from it and
@@ -47,7 +74,12 @@ class RiskViewModel extends ChangeNotifier {
   Future<void> load() async {
     final score = await _storage.loadRiskScore();
     if (score != null) {
-      _profile = UserProfile(riskScore: score);
+      final (capacity, tolerance) = await _storage.loadRiskParts();
+      _profile = UserProfile(
+        riskScore: score,
+        capacity: capacity,
+        tolerance: tolerance,
+      );
     }
     _isLoading = false;
     notifyListeners();
@@ -87,10 +119,17 @@ class RiskViewModel extends ChangeNotifier {
   /// Calculates the score, saves it on the device and shows the result.
   Future<void> finishTest() async {
     if (_answers.contains(null)) return;
-    final points = _answers.map((answer) => answer! + 1).toList();
-    final score = calculateRiskScore(points);
-    await _storage.saveRiskScore(score);
-    _profile = UserProfile(riskScore: score);
+    final result = calculateRiskProfile(
+      questions,
+      _answers.map((answer) => answer!).toList(),
+    );
+    await _storage.saveRiskScore(result.score);
+    await _storage.saveRiskParts(result.capacity, result.tolerance);
+    _profile = UserProfile(
+      riskScore: result.score,
+      capacity: result.capacity,
+      tolerance: result.tolerance,
+    );
     _isRetaking = false;
     _showingResult = true;
     notifyListeners();

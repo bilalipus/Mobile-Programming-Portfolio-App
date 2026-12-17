@@ -5,6 +5,7 @@ import '../app_theme.dart';
 import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
 import 'formatters.dart';
+import 'insights_card.dart';
 import 'portfolio_summary_card.dart';
 import 'risk_check_card.dart';
 
@@ -55,6 +56,8 @@ class DashboardScreen extends StatelessWidget {
                   if (vm.assets.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     const RiskCheckCard(),
+                    const SizedBox(height: 8),
+                    const TopInsightCard(),
                   ],
                   const SizedBox(height: 24),
                   Text('Your Assets', style: textTheme.titleMedium),

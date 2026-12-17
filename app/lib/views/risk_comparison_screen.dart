@@ -6,6 +6,7 @@ import '../models/portfolio_risk.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/risk_math.dart';
 import '../viewmodels/risk_view_model.dart';
+import 'insights_card.dart';
 import 'risk_check_card.dart';
 
 /// Puts the user's risk profile and the portfolio's measured risk
@@ -26,11 +27,19 @@ class RiskComparisonScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Risk Check')),
       body: risk == null || profile == null
-          ? Center(
-              child: Text(
-                assets.riskError ?? 'Portfolio risk is not available yet.',
-                style: quiet,
-              ),
+          ? ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    assets.riskError ?? 'Portfolio risk is not available yet.',
+                    textAlign: TextAlign.center,
+                    style: quiet,
+                  ),
+                ),
+                const InsightsCard(),
+              ],
             )
           : ListView(
               padding: const EdgeInsets.all(16),
@@ -100,6 +109,8 @@ class RiskComparisonScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 16),
+                const InsightsCard(),
               ],
             ),
     );

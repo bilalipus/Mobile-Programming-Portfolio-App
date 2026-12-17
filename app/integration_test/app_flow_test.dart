@@ -72,10 +72,10 @@ void main() {
     await waitFor(find.text('Risk Assessment'));
     await beat();
 
-    // 1. Risk test: a balanced investor (middle answers, one daring).
-    const answers = [1, 1, 2, 1, 1];
+    // 1. Risk test: a balanced investor (option index per question).
+    const answers = [1, 4, 2, 2, 2, 3, 3, 2, 2, 3];
     for (var i = 0; i < answers.length; i++) {
-      await tap(find.text(riskQuestions[i].options[answers[i]]));
+      await tap(find.text(riskQuestions[i].options[answers[i]].text));
       if (i == 0) await screenshot('risk_question');
       await tap(find.text(i == answers.length - 1 ? 'See My Result' : 'Next'));
     }
@@ -181,7 +181,7 @@ void main() {
     await waitFor(find.byType(ProfileScreen));
     await screenshot('profile');
     await tap(find.text('Retake Risk Test'));
-    await waitFor(find.text('Question 1 of 5'));
+    await waitFor(find.textContaining('Question 1 of'));
     await screenshot('retake');
     await tap(find.byIcon(Icons.close));
     await waitFor(find.byType(ProfileScreen));

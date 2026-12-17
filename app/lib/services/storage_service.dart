@@ -8,6 +8,8 @@ import '../models/asset.dart';
 /// so they survive when the app is closed.
 class StorageService {
   static const _riskScoreKey = 'risk_score';
+  static const _capacityKey = 'risk_capacity';
+  static const _toleranceKey = 'risk_tolerance';
   static const _assetsKey = 'assets';
 
   Future<int?> loadRiskScore() async {
@@ -18,6 +20,18 @@ class StorageService {
   Future<void> saveRiskScore(int score) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_riskScoreKey, score);
+  }
+
+  /// The two parts of the risk score: ability and willingness.
+  Future<(int?, int?)> loadRiskParts() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (prefs.getInt(_capacityKey), prefs.getInt(_toleranceKey));
+  }
+
+  Future<void> saveRiskParts(int capacity, int tolerance) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_capacityKey, capacity);
+    await prefs.setInt(_toleranceKey, tolerance);
   }
 
   /// Assets are stored as one JSON text: a list of asset maps.
