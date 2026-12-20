@@ -36,3 +36,8 @@ String _withSeparators(double value) {
   );
   return '$whole.${parts[1]}';
 }
+
+/// 9:05 pm -> "21:05"
+String formatClock(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';

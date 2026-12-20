@@ -242,4 +242,11 @@ void main() {
     expect(vm.valueByType[AssetType.forex], 100 * 34 + 100 * 37);
     expect(vm.valueByType[AssetType.gold], 0);
   });
+
+  test('remembers when prices were last loaded', () async {
+    final before = DateTime.now();
+    final vm = await newViewModel();
+    expect(vm.lastUpdated, isNotNull);
+    expect(vm.lastUpdated!.isBefore(before), isFalse);
+  });
 }

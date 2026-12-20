@@ -7,11 +7,15 @@ import 'package:google_sign_in/google_sign_in.dart';
 /// Google returns an ID token to the app, and Firebase exchanges it for a
 /// signed-in Firebase user. Firebase keeps the user signed in between runs.
 class AuthService {
-  AuthService({this.iosClientId});
+  AuthService({this.iosClientId, this.serverClientId});
 
   /// The iOS OAuth client ID from firebase_options.dart (null on Android,
   /// where google-services.json provides the IDs).
   final String? iosClientId;
+
+  /// The Firebase project's web client ID. On Android, Google only returns
+  /// the ID token Firebase needs when this is given.
+  final String? serverClientId;
 
   final _auth = FirebaseAuth.instance;
   final _google = GoogleSignIn.instance;
@@ -24,10 +28,10 @@ class AuthService {
 
   Future<void> _initGoogle() async {
     if (_googleReady) return;
+    final isIos = defaultTargetPlatform == TargetPlatform.iOS;
     await _google.initialize(
-      clientId: defaultTargetPlatform == TargetPlatform.iOS
-          ? iosClientId
-          : null,
+      clientId: isIos ? iosClientId : null,
+      serverClientId: isIos ? null : serverClientId,
     );
     _googleReady = true;
   }

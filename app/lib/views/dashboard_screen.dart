@@ -32,26 +32,9 @@ class DashboardScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 children: [
                   PortfolioSummaryCard(vm: vm),
-                  if (vm.usingSamplePrices && vm.assets.isNotEmpty) ...[
+                  if (vm.assets.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.info_outline,
-                          size: 16,
-                          color: AppColors.gold,
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            'Live prices unavailable, showing sample prices.',
-                            style: textTheme.bodySmall?.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    _PriceStatus(vm: vm),
                   ],
                   if (vm.assets.isNotEmpty) ...[
                     const SizedBox(height: 12),
@@ -79,6 +62,42 @@ class DashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
+    );
+  }
+}
+
+/// One line under the summary: live or sample prices, and when they
+/// were loaded. Pull down to refresh.
+class _PriceStatus extends StatelessWidget {
+  const _PriceStatus({required this.vm});
+
+  final AssetViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    final time = vm.lastUpdated == null ? '' : formatClock(vm.lastUpdated!);
+    final sample = vm.usingSamplePrices;
+    final text = sample
+        ? 'Live prices unavailable, showing sample prices. $time'
+        : 'Live prices · updated $time';
+
+    return Row(
+      children: [
+        Icon(
+          sample ? Icons.info_outline : Icons.schedule,
+          size: 16,
+          color: sample ? AppColors.gold : AppColors.textSecondary,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text.trim(),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

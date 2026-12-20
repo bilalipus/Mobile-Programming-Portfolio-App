@@ -45,11 +45,20 @@ Future<void> main() async {
 
 /// Starts Firebase. If it is not configured on this machine, the app
 /// still runs, just without sign-in.
+/// Web client ID of the Firebase project (google-services.json,
+/// oauth_client with client_type 3). Like the API keys in
+/// firebase_options.dart, this is a public ID, not a secret.
+const _googleWebClientId =
+    '12199724446-i2ebljdi8nfd76to90mv83rd618i8fv6.apps.googleusercontent.com';
+
 Future<AuthService?> _startFirebase() async {
   try {
     final options = DefaultFirebaseOptions.currentPlatform;
     await Firebase.initializeApp(options: options);
-    return AuthService(iosClientId: options.iosClientId);
+    return AuthService(
+      iosClientId: options.iosClientId,
+      serverClientId: _googleWebClientId,
+    );
   } catch (e) {
     debugPrint('Firebase not available, running without sign-in: $e');
     return null;

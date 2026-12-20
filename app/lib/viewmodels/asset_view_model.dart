@@ -50,6 +50,10 @@ class AssetViewModel extends ChangeNotifier {
 
   List<Asset> get assets => List.unmodifiable(_assets);
   bool get isLoading => _isLoading;
+
+  /// When prices were last loaded; shown on Home. Null before the first load.
+  DateTime? get lastUpdated => _lastUpdated;
+  DateTime? _lastUpdated;
   ReturnPeriod get period => _period;
 
   PortfolioRisk? get portfolioRisk => _portfolioRisk;
@@ -190,6 +194,7 @@ class AssetViewModel extends ChangeNotifier {
     for (final asset in _assets) {
       _unitPrice[asset.id] = await _currentUnitPrice(asset);
     }
+    _lastUpdated = DateTime.now();
     _isLoading = false;
     notifyListeners();
     await _updateHistoriesAndRisk();

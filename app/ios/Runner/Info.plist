@@ -66,5 +66,18 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Google sign-in: iOS returns to the app through this URL scheme.
+	     It is the iOS client ID from firebase_options.dart, reversed. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.12199724446-a6kjnaa1jg1942fou2d66r1p5lolu1if</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
