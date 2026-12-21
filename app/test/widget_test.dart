@@ -8,6 +8,7 @@ import 'package:riskfolio/services/storage_service.dart';
 import 'package:riskfolio/viewmodels/asset_view_model.dart';
 import 'package:riskfolio/viewmodels/auth_view_model.dart';
 import 'package:riskfolio/viewmodels/risk_view_model.dart';
+import 'package:riskfolio/viewmodels/settings_view_model.dart';
 import 'package:riskfolio/views/main_shell.dart';
 
 void main() {
@@ -23,6 +24,9 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => AuthViewModel(null)),
+          ChangeNotifierProvider(
+            create: (_) => SettingsViewModel(storage)..load(),
+          ),
           ChangeNotifierProvider(create: (_) => RiskViewModel(storage)..load()),
           ChangeNotifierProvider(
             create: (_) => AssetViewModel(storage, MockPriceService())..load(),

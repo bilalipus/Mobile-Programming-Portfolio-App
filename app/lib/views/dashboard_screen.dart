@@ -6,6 +6,7 @@ import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/greeting.dart';
+import '../viewmodels/settings_view_model.dart';
 import 'formatters.dart';
 import 'insights_card.dart';
 import 'portfolio_summary_card.dart';
@@ -25,7 +26,11 @@ class DashboardScreen extends StatelessWidget {
       // rebuild (prices refresh often, so it keeps up with the time).
       appBar: AppBar(
         title: Text(
-          greetingFor(DateTime.now(), context.watch<AuthViewModel>().name),
+          greetingFor(
+            DateTime.now(),
+            context.watch<SettingsViewModel>().name ??
+                context.watch<AuthViewModel>().name,
+          ),
         ),
       ),
       body: vm.isLoading && vm.assets.isEmpty

@@ -10,6 +10,7 @@ import 'package:riskfolio/views/dashboard_screen.dart';
 import 'package:riskfolio/views/profile_screen.dart';
 import 'package:riskfolio/views/risk_check_card.dart';
 import 'package:riskfolio/views/risk_comparison_screen.dart';
+import 'package:riskfolio/views/settings_screen.dart';
 
 /// Walks through the whole app on a real device or simulator:
 /// risk test -> add assets -> Home -> risk check -> Profile.
@@ -194,6 +195,27 @@ void main() {
     await tap(find.descendant(of: navBar, matching: find.text('Profile')));
     await waitFor(find.byType(ProfileScreen));
     await screenshot('profile');
+
+    // 7. Settings: name and age.
+    await tap(find.text('Settings'));
+    await waitFor(find.byType(SettingsScreen));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Bilal');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Age'), '27');
+    await beat();
+    await screenshot('settings');
+    await tap(find.text('Save'));
+    await waitFor(find.byType(ProfileScreen));
+    expect(find.text('Bilal'), findsOneWidget);
+    expect(find.textContaining('Age 27'), findsOneWidget);
+
+    // The greeting on Home uses the name.
+    await tap(find.descendant(of: navBar, matching: find.text('Home')));
+    await waitFor(find.textContaining(', Bilal'));
+    await screenshot('home_greeting');
+    await tap(find.descendant(of: navBar, matching: find.text('Profile')));
+    await waitFor(find.byType(ProfileScreen));
+
+    // 8. Retake: the age answer (27 -> "Under 30") is already chosen.
     await tap(find.text('Retake Risk Test'));
     await waitFor(find.textContaining('Question 1 of'));
     await screenshot('retake');

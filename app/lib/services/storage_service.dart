@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/asset.dart';
+import '../models/user_settings.dart';
 
 /// Saves small pieces of data on the device with shared_preferences,
 /// so they survive when the app is closed.
@@ -11,6 +12,8 @@ class StorageService {
   static const _capacityKey = 'risk_capacity';
   static const _toleranceKey = 'risk_tolerance';
   static const _assetsKey = 'assets';
+  static const _nameKey = 'user_name';
+  static const _ageKey = 'user_age';
 
   Future<int?> loadRiskScore() async {
     final prefs = await SharedPreferences.getInstance();
@@ -35,6 +38,25 @@ class StorageService {
   }
 
   /// Assets are stored as one JSON text: a list of asset maps.
+  Future<UserSettings> loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    return UserSettings(
+      name: prefs.getString(_nameKey),
+      age: prefs.getInt(_ageKey),
+    );
+  }
+
+  Future<void> saveSettings(UserSettings settings) async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = settings.name?.trim() ?? '';
+    name.isEmpty
+        ? await prefs.remove(_nameKey)
+        : await prefs.setString(_nameKey, name);
+    settings.age == null
+        ? await prefs.remove(_ageKey)
+        : await prefs.setInt(_ageKey, settings.age!);
+  }
+
   Future<List<Asset>> loadAssets() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_assetsKey);

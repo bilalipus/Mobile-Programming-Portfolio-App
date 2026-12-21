@@ -51,6 +51,10 @@ class AuthService {
     return result.user;
   }
 
+  /// Changes the account's name.
+  Future<void> updateName(String name) async =>
+      _auth.currentUser?.updateDisplayName(name.trim());
+
   /// Sends a link to reset a forgotten password.
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email.trim());

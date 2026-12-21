@@ -91,6 +91,16 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  /// Saves a new name on the account (shown wherever the account is).
+  Future<void> updateName(String name) async {
+    if (!isSignedIn || name.trim().isEmpty) return;
+    try {
+      await service?.updateName(name);
+    } catch (e) {
+      debugPrint('Could not update the account name: $e');
+    }
+  }
+
   Future<void> signOut() async {
     await service?.signOut();
   }

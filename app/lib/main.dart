@@ -13,6 +13,7 @@ import 'services/yahoo_price_service.dart';
 import 'viewmodels/asset_view_model.dart';
 import 'viewmodels/auth_view_model.dart';
 import 'viewmodels/risk_view_model.dart';
+import 'viewmodels/settings_view_model.dart';
 import 'views/login_screen.dart';
 import 'views/main_shell.dart';
 import 'views/risk_result_screen.dart';
@@ -30,6 +31,9 @@ Future<void> main() async {
         Provider(create: (_) => SymbolSearchService()),
         ChangeNotifierProvider(create: (_) => AuthViewModel(auth)),
         ChangeNotifierProvider(create: (_) => RiskViewModel(storage)..load()),
+        ChangeNotifierProvider(
+          create: (_) => SettingsViewModel(storage)..load(),
+        ),
         ChangeNotifierProvider(
           // Live Yahoo prices; sample prices if Yahoo is unreachable.
           create: (_) => AssetViewModel(

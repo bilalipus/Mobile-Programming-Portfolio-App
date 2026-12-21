@@ -44,6 +44,16 @@ class RiskQuestion {
 /// volatility of about σ = L / 1.645 (see riskClassForVolatility).
 const badYearZ = 1.645;
 
+/// Which option of the age question (the first one) fits [age].
+int ageOptionIndex(int age) => switch (age) {
+  < 30 => 0,
+  < 40 => 1,
+  < 50 => 2,
+  < 60 => 3,
+  < 70 => 4,
+  _ => 5,
+};
+
 /// The questions shown in the test. Each option's points are the risk
 /// level it supports; the scoring is in calculateRiskProfile.
 const riskQuestions = [

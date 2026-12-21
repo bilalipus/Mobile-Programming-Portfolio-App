@@ -104,10 +104,13 @@ class RiskViewModel extends ChangeNotifier {
 
   /// Starts the test again from the first question (from Profile).
   /// The old score stays saved until the new test is finished.
-  void startRetake() {
+  /// Starts the test again. With [age] (from Settings), the age question
+  /// is answered already; the user can still change it.
+  void startRetake({int? age}) {
     _isRetaking = true;
     _currentIndex = 0;
     _answers = List<int?>.filled(questions.length, null);
+    if (age != null) _answers[0] = ageOptionIndex(age);
     notifyListeners();
   }
 
