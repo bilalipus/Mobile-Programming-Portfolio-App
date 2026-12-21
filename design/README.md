@@ -23,4 +23,3 @@ Screens: Sign in, Create account, Risk test question, Risk result, Home, Add ass
 ## Files
 
 - `figma-import/wireframes.html`, `figma-import/mockups.html` — the screens as plain HTML, imported into Figma with the Figma MCP `html_to_figma` tool (one frame per `.screen`).
-- `generate_screens.py` — generates those HTML files from the app's colours and sample data (`python3 generate_screens.py plain`).
