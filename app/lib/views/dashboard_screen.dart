@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../app_theme.dart';
 import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/greeting.dart';
 import 'formatters.dart';
 import 'insights_card.dart';
 import 'portfolio_summary_card.dart';
@@ -19,7 +21,13 @@ class DashboardScreen extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
+      // "Good morning, Bilal": from the device's clock, worked out on every
+      // rebuild (prices refresh often, so it keeps up with the time).
+      appBar: AppBar(
+        title: Text(
+          greetingFor(DateTime.now(), context.watch<AuthViewModel>().name),
+        ),
+      ),
       body: vm.isLoading && vm.assets.isEmpty
           ? const Center(child: CircularProgressIndicator())
           // Pull down to load fresh prices.

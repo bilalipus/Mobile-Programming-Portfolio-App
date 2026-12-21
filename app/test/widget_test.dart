@@ -34,7 +34,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.widgetWithText(AppBar, 'Home'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.textContaining(RegExp(r'^Good (morning|afternoon|evening)')),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();

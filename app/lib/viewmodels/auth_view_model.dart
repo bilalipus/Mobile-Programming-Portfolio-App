@@ -45,6 +45,12 @@ class AuthViewModel extends ChangeNotifier {
     return _user?.email?.split('@').first ?? 'Investor';
   }
 
+  /// The user's name if they gave one (Google or sign-up), else null.
+  String? get name {
+    final value = _user?.displayName?.trim();
+    return (value == null || value.isEmpty) ? null : value;
+  }
+
   String? get email => _user?.email;
   String? get photoUrl => _user?.photoURL;
 
