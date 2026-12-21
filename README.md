@@ -52,9 +52,9 @@ Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) a
 | 📄 Design Justification | `Design Justification_ Portfolio & Risk Tracker App.pdf` |
 | 🔀 User Flow | `Mobil Programming Flow.pdf` |
 | 🧱 Architecture & Protocols | `Architecture and Protocols.pdf` |
-| 🩶 Wireframes (low fidelity, every screen) | [Figma — Wireframes page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-613) |
-| 🎨 Mockups (final visual design) | [Figma — Mockups page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=0-1) |
-| ▶️ Prototype (clickable, starts at "Sign in") | [Figma — Prototype page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-2) · [▶ Play](https://www.figma.com/proto/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-3&starting-point-node-id=3%3A3) |
+| 🩶 Wireframes (low fidelity, every screen) | [Figma - Wireframes page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-613) |
+| 🎨 Mockups (final visual design) | [Figma - Mockups page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=0-1) |
+| ▶️ Prototype (clickable, starts at "Sign in") | [Figma - Prototype page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-2) · [▶ Play](https://www.figma.com/proto/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-3&starting-point-node-id=3%3A3) |
 | 🗂️ First design draft | [Figma](https://www.figma.com/design/X0nQiwhuBcKXb1ha8SyQ9T/Portfolio-and-Risk-Management-App?node-id=0-1&t=FJPlks42g8Hpw5jh-1) |
 
 ---
@@ -66,7 +66,7 @@ Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) a
 | Bilal Aytepe | 23058002 |
 | Tayfur Durlanık | 22058020 |
 
-*Gemini, Claude and Figma AI were used as assistants.*
+*Gemini and Claude were used as assistants.*
 
 ---
 
