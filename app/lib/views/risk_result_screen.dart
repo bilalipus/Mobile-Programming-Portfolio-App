@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
-import '../models/user_profile.dart';
+import '../l10n/l10n.dart';
 import '../viewmodels/risk_view_model.dart';
 
 /// Shows the user's risk level (1–7) after the test.
@@ -18,6 +18,7 @@ class RiskResultScreen extends StatelessWidget {
       context,
     ).textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary);
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
 
     return Scaffold(
       body: SafeArea(
@@ -28,7 +29,7 @@ class RiskResultScreen extends StatelessWidget {
             children: [
               const Spacer(),
               Text(
-                'Your Risk Level',
+                l.yourRiskLevel,
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium?.copyWith(
                   color: AppColors.textSecondary,
@@ -44,7 +45,7 @@ class RiskResultScreen extends StatelessWidget {
                 ),
               ),
               Text(
-                'out of 7',
+                l.outOf7,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyLarge?.copyWith(
                   color: AppColors.textSecondary,
@@ -54,8 +55,7 @@ class RiskResultScreen extends StatelessWidget {
               _RiskScale(score: score),
               const SizedBox(height: 24),
               Text(
-                'Portfolios at this level typically swing '
-                '${riskLevelSwings[score - 1]} a year.',
+                l.levelSwings(riskLevelSwing(l, score)),
                 textAlign: TextAlign.center,
                 style: quiet,
               ),
@@ -66,12 +66,12 @@ class RiskResultScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
-                        _PartRow('Ability to take risk', profile.capacity!),
+                        _PartRow(l.abilityToTakeRisk, profile.capacity!),
                         const SizedBox(height: 8),
-                        _PartRow('Willingness to take risk', profile.tolerance!),
+                        _PartRow(l.willingnessToTakeRisk, profile.tolerance!),
                         const SizedBox(height: 10),
                         Text(
-                          'Your level is the lower of the two.',
+                          l.lowerOfTwo,
                           style: quiet,
                         ),
                       ],
@@ -82,7 +82,7 @@ class RiskResultScreen extends StatelessWidget {
               const Spacer(),
               FilledButton(
                 onPressed: vm.closeResult,
-                child: const Text('Continue'),
+                child: Text(l.continueButton),
               ),
             ],
           ),

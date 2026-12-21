@@ -1,3 +1,6 @@
+import 'dart:ui' show Locale;
+
+import '../l10n/l10n.dart';
 import '../models/asset.dart';
 import '../models/portfolio_risk.dart';
 import 'asset_view_model.dart';
@@ -29,17 +32,26 @@ const concentrationLimit = 0.40;
 
 /// Rule-based suggestions from the user's risk level, the measured
 /// portfolio risk and how the money is spread. Most important first.
+/// Texts are in English unless [strings] is given.
 List<Insight> buildInsights({
   required int? profileLevel,
   required PortfolioRisk? risk,
   required Map<AssetType, double> valueByType,
   required List<AllocationSlice> holdings,
+  AppLocalizations? strings,
 }) {
   final total = valueByType.values.fold(0.0, (sum, v) => sum + v);
   if (total <= 0) return [];
 
+  final l = strings ?? lookupAppLocalizations(const Locale('en'));
   final insights = <Insight>[];
-  String pct(double share) => '${(share * 100).round()}%';
+  String pct(double share) => formatShare(l, share);
+  // A holding's name in the user's language ("Quarter Gold", "Çeyrek Altın").
+  String nameOf(AllocationSlice slice) => slice.asset != null
+      ? assetName(l, slice.asset!)
+      : slice.label == 'Other'
+      ? l.otherSlice
+      : slice.label;
 
   // 1. Portfolio risk vs the user's profile.
   if (profileLevel != null && risk != null) {
@@ -48,22 +60,20 @@ List<Insight> buildInsights({
         insights.add(
           Insight(
             InsightLevel.warning,
-            'Riskier than your profile',
-            'Your portfolio swings about '
-                '${(risk.annualVolatility * 100).toStringAsFixed(0)}% a year '
-                '(level ${risk.riskClass}), more than your level '
-                '$profileLevel. Moving some money from stocks or crypto into '
-                'a deposit, gold or foreign currency would lower the swings.',
+            l.insRiskierTitle,
+            l.insRiskierBody(
+              pct(risk.annualVolatility),
+              '${risk.riskClass}',
+              '$profileLevel',
+            ),
           ),
         );
       case RiskFit.safer:
         insights.add(
           Insight(
             InsightLevel.tip,
-            'You could take more risk',
-            'Your portfolio is at level ${risk.riskClass}, below your level '
-                '$profileLevel. Over long periods, a larger share of stocks '
-                'has usually grown more, with bigger swings on the way.',
+            l.insSaferTitle,
+            l.insSaferBody('${risk.riskClass}', '$profileLevel'),
           ),
         );
       case RiskFit.fits:
@@ -81,10 +91,8 @@ List<Insight> buildInsights({
       insights.add(
         Insight(
           InsightLevel.warning,
-          '${top.label} is ${pct(share)} of your portfolio',
-          'If ${top.label} fell 20%, your whole portfolio would fall about '
-              '${pct(share * 0.20)}. Spreading money over more holdings '
-              'reduces the damage one of them can do.',
+          l.insConcentrationTitle(nameOf(top), pct(share)),
+          l.insConcentrationBody(nameOf(top), pct(share * 0.20)),
         ),
       );
     }
@@ -95,18 +103,16 @@ List<Insight> buildInsights({
   if (types.length == 1) {
     final only = types.single.key;
     final suggestion = switch (only) {
-      AssetType.bist || AssetType.us || AssetType.crypto =>
-        'gold, foreign currency or a deposit, which often move differently',
-      AssetType.gold || AssetType.silver => 'stocks or foreign currency',
-      AssetType.forex => 'gold or stocks',
-      AssetType.deposit => 'stocks or gold for long-term growth',
+      AssetType.bist || AssetType.us || AssetType.crypto => l.spreadFromStocks,
+      AssetType.gold || AssetType.silver => l.spreadFromMetals,
+      AssetType.forex => l.spreadFromForex,
+      AssetType.deposit => l.spreadFromDeposit,
     };
     insights.add(
       Insight(
         InsightLevel.warning,
-        'All your money is in ${_typeName(only)}',
-        'Assets of one kind tend to rise and fall together. Consider '
-            'spreading into $suggestion.',
+        l.insOneTypeTitle(assetKindName(l, only)),
+        l.insOneTypeBody(suggestion),
       ),
     );
   }
@@ -119,10 +125,8 @@ List<Insight> buildInsights({
     insights.add(
       Insight(
         InsightLevel.warning,
-        'Crypto is ${pct(crypto)} of your portfolio',
-        'Crypto prices often swing more than 50% in a year. For level '
-            '$profileLevel, keeping it under ${pct(cryptoLimit)} limits '
-            'the damage of a crash.',
+        l.insCryptoTitle(pct(crypto)),
+        l.insCryptoBody('$profileLevel', pct(cryptoLimit)),
       ),
     );
   }
@@ -139,19 +143,16 @@ List<Insight> buildInsights({
       insights.add(
         Insight(
           InsightLevel.tip,
-          '${pct(stocks)} of your money is in stocks and crypto',
-          'A typical mix for level $profileLevel has about ${pct(target)} in '
-              'stocks and the rest in lower-risk assets like a deposit, '
-              'gold or foreign currency.',
+          l.insStocksHighTitle(pct(stocks)),
+          l.insStocksHighBody('$profileLevel', pct(target)),
         ),
       );
     } else if (stocks < target - 0.25) {
       insights.add(
         Insight(
           InsightLevel.tip,
-          'Only ${pct(stocks)} of your money is in stocks and crypto',
-          'A typical mix for level $profileLevel has about ${pct(target)} in '
-              'stocks, which has usually grown more over the long run.',
+          l.insStocksLowTitle(pct(stocks)),
+          l.insStocksLowBody('$profileLevel', pct(target)),
         ),
       );
     }
@@ -167,37 +168,16 @@ List<Insight> buildInsights({
   ].fold(0.0, (sum, type) => sum + (valueByType[type] ?? 0));
   if (hedged == 0 && types.length > 1) {
     insights.add(
-      const Insight(
-        InsightLevel.tip,
-        'All your assets are priced in lira',
-        'Gold, foreign currency or US stocks can protect part of your '
-            'savings when the lira loses value; a deposit only does so if '
-            'its rate beats inflation.',
-      ),
+      Insight(InsightLevel.tip, l.insLiraTitle, l.insLiraBody),
     );
   }
 
   if (insights.isEmpty) {
     insights.add(
-      const Insight(
-        InsightLevel.good,
-        'Well spread for your profile',
-        'Your portfolio matches your risk level and is not tied to a '
-            'single holding.',
-      ),
+      Insight(InsightLevel.good, l.insGoodTitle, l.insGoodBody),
     );
   }
 
   insights.sort((a, b) => a.level.index.compareTo(b.level.index));
   return insights;
 }
-
-String _typeName(AssetType type) => switch (type) {
-  AssetType.bist => 'BIST stocks',
-  AssetType.us => 'US stocks',
-  AssetType.crypto => 'crypto',
-  AssetType.gold => 'gold',
-  AssetType.silver => 'silver',
-  AssetType.forex => 'foreign currency',
-  AssetType.deposit => 'deposits',
-};

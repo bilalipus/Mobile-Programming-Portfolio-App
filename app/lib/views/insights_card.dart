@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/insights.dart';
 import '../viewmodels/risk_view_model.dart';
@@ -16,6 +17,7 @@ List<Insight> currentInsights(BuildContext context) {
     risk: assets.portfolioRisk,
     valueByType: assets.valueByType,
     holdings: assets.allocation,
+    strings: context.l10n,
   );
 }
 
@@ -84,6 +86,7 @@ class InsightsCard extends StatelessWidget {
     final insights = currentInsights(context);
     if (insights.isEmpty) return const SizedBox.shrink();
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final quiet = textTheme.bodyMedium?.copyWith(
       color: AppColors.textSecondary,
     );
@@ -94,7 +97,7 @@ class InsightsCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Suggestions', style: textTheme.titleSmall),
+            Text(l.suggestionsTitle, style: textTheme.titleSmall),
             for (final insight in insights) ...[
               const SizedBox(height: 16),
               Row(
@@ -126,8 +129,7 @@ class InsightsCard extends StatelessWidget {
             ],
             const SizedBox(height: 16),
             Text(
-              'General information based on your answers and holdings, '
-              'not investment advice.',
+              l.insightsDisclaimer,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,
                 fontStyle: FontStyle.italic,

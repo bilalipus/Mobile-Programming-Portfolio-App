@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/portfolio_risk.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/risk_math.dart';
@@ -18,16 +19,17 @@ class RiskCheckCard extends StatelessWidget {
     final profile = context.watch<RiskViewModel>().profile;
     final risk = assets.portfolioRisk;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final quiet = textTheme.bodyMedium?.copyWith(
       color: AppColors.textSecondary,
     );
 
     final Widget summary;
     if (assets.isCalculatingRisk && risk == null) {
-      summary = Text('Measuring portfolio risk…', style: quiet);
+      summary = Text(l.measuringRisk, style: quiet);
     } else if (risk == null || profile == null) {
       summary = Text(
-        assets.riskError ?? 'Portfolio risk is not available yet.',
+        assets.riskErrorIn(l) ?? l.riskNotAvailable,
         style: quiet,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
@@ -40,7 +42,7 @@ class RiskCheckCard extends StatelessWidget {
       summary = Row(
         children: [
           Text(
-            'You ${profile.riskScore} · Portfolio ${risk.riskClass}',
+            l.riskSummary('${profile.riskScore}', '${risk.riskClass}'),
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           const SizedBox(width: 10),
@@ -64,7 +66,7 @@ class RiskCheckCard extends StatelessWidget {
             children: [
               const Icon(Icons.shield_outlined, size: 20, color: AppColors.gold),
               const SizedBox(width: 10),
-              Text('Risk', style: quiet),
+              Text(l.riskShort, style: quiet),
               const SizedBox(width: 12),
               Expanded(child: summary),
               if (risk != null)
@@ -89,20 +91,21 @@ class RiskFitLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final (icon, text, color) = switch (fit) {
       RiskFit.fits => (
         Icons.check_circle_outline,
-        short ? 'Fits you' : 'Fits your profile',
+        short ? l.fitsShort : l.fitsLong,
         AppColors.textPrimary,
       ),
       RiskFit.riskier => (
         Icons.warning_amber_rounded,
-        short ? 'Riskier' : 'Riskier than your profile',
+        short ? l.riskierShort : l.riskierLong,
         AppColors.gold,
       ),
       RiskFit.safer => (
         Icons.info_outline,
-        short ? 'More cautious' : 'More cautious than your profile',
+        short ? l.saferShort : l.saferLong,
         AppColors.gold,
       ),
     };

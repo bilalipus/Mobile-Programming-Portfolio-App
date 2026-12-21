@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/return_period.dart';
 import '../viewmodels/asset_view_model.dart';
 import 'formatters.dart';
@@ -16,6 +17,7 @@ class PortfolioSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final slices = vm.allocation;
     final total = vm.totalValueTry;
 
@@ -58,7 +60,7 @@ class PortfolioSummaryCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'Total Balance',
+                        l.totalBalance,
                         style: textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -102,8 +104,8 @@ class PortfolioSummaryCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          '${slices[i].label} '
-                          '${(slices[i].valueTry / total * 100).toStringAsFixed(1)}%',
+                          '${_nameOf(l, slices[i])} '
+                          '${formatShareOf(slices[i].valueTry / total * 100)}',
                           style: textTheme.bodySmall,
                         ),
                       ],
@@ -116,6 +118,10 @@ class PortfolioSummaryCard extends StatelessWidget {
       ),
     );
   }
+
+  /// The slice's holding in the user's language, or "Other".
+  static String _nameOf(AppLocalizations l, AllocationSlice slice) =>
+      slice.asset == null ? l.otherSlice : assetName(l, slice.asset!);
 
   static Color _colorAt(int index, String label) => label == 'Other'
       ? AppColors.chartColors.last
@@ -131,6 +137,7 @@ class _PeriodGain extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final gain = vm.totalProfitTry;
     final isUp = gain >= 0;
     final color = isUp ? AppColors.profit : AppColors.loss;
@@ -146,7 +153,10 @@ class _PeriodGain extends StatelessWidget {
           style: const ButtonStyle(visualDensity: VisualDensity.compact),
           segments: [
             for (final period in ReturnPeriod.values)
-              ButtonSegment(value: period, label: Text(period.label)),
+              ButtonSegment(
+                value: period,
+                label: Text(returnPeriodLabel(l, period)),
+              ),
           ],
           selected: {vm.period},
           onSelectionChanged: (selection) => vm.selectPeriod(selection.first),
@@ -156,7 +166,7 @@ class _PeriodGain extends StatelessWidget {
           const SizedBox.shrink()
         else if (waiting)
           Text(
-            'Loading price history…',
+            l.loadingHistory,
             style: textTheme.bodyMedium?.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -180,9 +190,9 @@ class _PeriodGain extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 switch (vm.period) {
-                  ReturnPeriod.day => 'today',
-                  ReturnPeriod.week => 'this week',
-                  ReturnPeriod.all => 'all time',
+                  ReturnPeriod.day => l.gainToday,
+                  ReturnPeriod.week => l.gainThisWeek,
+                  ReturnPeriod.all => l.gainAllTime,
                 },
                 style: textTheme.bodySmall?.copyWith(
                   color: AppColors.textSecondary,

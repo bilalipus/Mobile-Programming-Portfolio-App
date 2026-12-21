@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/asset.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/auth_view_model.dart';
@@ -11,6 +12,7 @@ import 'formatters.dart';
 import 'insights_card.dart';
 import 'portfolio_summary_card.dart';
 import 'risk_check_card.dart';
+import 'value_history_card.dart';
 
 /// Home tab: total balance and the list of the user's assets.
 class DashboardScreen extends StatelessWidget {
@@ -19,6 +21,7 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AssetViewModel>();
+    final l = context.l10n;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
@@ -30,6 +33,7 @@ class DashboardScreen extends StatelessWidget {
             DateTime.now(),
             context.watch<SettingsViewModel>().name ??
                 context.watch<AuthViewModel>().name,
+            l,
           ),
         ),
       ),
@@ -49,6 +53,10 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(height: 12),
                     _PriceStatus(vm: vm),
                   ],
+                  if (vm.valueHistory.length >= 2) ...[
+                    const SizedBox(height: 12),
+                    ValueHistoryCard(points: vm.valueHistory),
+                  ],
                   if (vm.assets.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     const RiskCheckCard(),
@@ -56,17 +64,31 @@ class DashboardScreen extends StatelessWidget {
                     const TopInsightCard(),
                   ],
                   const SizedBox(height: 24),
-                  Text('Your Assets', style: textTheme.titleMedium),
+                  Text(l.yourAssets, style: textTheme.titleMedium),
                   const SizedBox(height: 12),
                   if (vm.assets.isEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 32),
-                      child: Text(
-                        'No assets yet.\nAdd your first one from the Add Asset tab.',
-                        textAlign: TextAlign.center,
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      child: Column(
+                        children: [
+                          Text(
+                            l.noAssets,
+                            textAlign: TextAlign.center,
+                            style: textTheme.bodyMedium?.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            onPressed: vm.addSamplePortfolio,
+                            icon: const Icon(Icons.auto_awesome),
+                            label: Text(l.trySamplePortfolio),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.gold,
+                              side: const BorderSide(color: AppColors.gold),
+                            ),
+                          ),
+                        ],
                       ),
                     )
                   else
@@ -88,11 +110,10 @@ class _PriceStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final time = vm.lastUpdated == null ? '' : formatClock(vm.lastUpdated!);
     final sample = vm.usingSamplePrices;
-    final text = sample
-        ? 'Live prices unavailable, showing sample prices. $time'
-        : 'Live prices · updated $time';
+    final text = sample ? l.pricesSample(time) : l.pricesLive(time);
 
     return Row(
       children: [
@@ -124,6 +145,7 @@ class _AssetTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     // US stocks show dollars; their lira value is in the subtitle.
     final value = vm.valueInCurrency(asset);
     final profit = vm.profitOf(asset);
@@ -154,15 +176,19 @@ class _AssetTile extends StatelessWidget {
             horizontal: 16,
             vertical: 8,
           ),
-          title: Text(asset.displayName, style: textTheme.titleMedium),
+          title: Text(assetName(l, asset), style: textTheme.titleMedium),
           subtitle: Text(
-            '${formatQuantity(asset.quantity)} ${asset.quantityUnit} · '
-            '${asset.type.label}'
-            '${asset.isUsd ? ' · ≈ ${formatTry(vm.valueOf(asset))}' : ''}',
+            '${formatQuantity(asset.quantity)} ${quantityUnitLabel(l, asset)} · '
+            '${assetTypeLabel(l, asset.type)}'
+            '${asset.isUsd ? ' · ≈ ${formatTry(vm.valueOf(asset))}' : ''}\n'
+            // What was paid against today's price, per share/coin/gram.
+            // A deposit has no price, so it shows what was put in.
+            '${asset.type == AssetType.deposit ? l.depositedAmount(formatMoney(asset.cost, asset.currency)) : l.boughtAtNow(formatMoney(asset.purchasePrice, asset.currency), formatMoney(vm.currentPriceOf(asset), asset.currency))}',
             style: textTheme.bodySmall?.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
+          isThreeLine: true,
           trailing: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -188,23 +214,22 @@ class _AssetTile extends StatelessWidget {
   }
 
   Future<bool> _confirmDelete(BuildContext context) async {
+    final l = context.l10nOnce;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: AppColors.card,
-        title: const Text('Delete asset?'),
-        content: Text(
-          '${asset.displayName} will be removed from your portfolio.',
-        ),
+        title: Text(l.deleteAssetTitle),
+        content: Text(l.deleteAssetBody(assetName(l, asset))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: TextButton.styleFrom(foregroundColor: AppColors.loss),
-            child: const Text('Delete'),
+            child: Text(l.delete),
           ),
         ],
       ),

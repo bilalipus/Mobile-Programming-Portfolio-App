@@ -12,15 +12,3 @@ class UserProfile {
   /// Willingness to take risk (1–7). Null for older scores.
   final int? tolerance;
 }
-
-/// Typical yearly swing (volatility) of each risk level, as text.
-/// Same bands as riskClassForVolatility.
-const riskLevelSwings = [
-  'under 0.5%', // 1
-  '0.5–2%', // 2
-  '2–5%', // 3
-  '5–10%', // 4
-  '10–15%', // 5
-  '15–25%', // 6
-  'over 25%', // 7
-];

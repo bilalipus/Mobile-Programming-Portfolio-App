@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
+import '../models/risk_question.dart';
 import '../viewmodels/risk_view_model.dart';
 
 /// Shows the risk test one question at a time.
@@ -12,13 +14,15 @@ class RiskTestScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // watch: rebuild this screen every time the ViewModel changes.
     final vm = context.watch<RiskViewModel>();
-    final question = vm.currentQuestion;
+    final l = context.l10n;
+    // Same questions and points as the ViewModel's, in the chosen language.
+    final question = buildRiskQuestions(l)[vm.currentIndex];
     final total = vm.questions.length;
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Risk Assessment'),
+        title: Text(l.riskAssessment),
         automaticallyImplyLeading: false,
         leading: vm.canGoBack
             ? IconButton(
@@ -40,8 +44,11 @@ class RiskTestScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Question ${vm.currentIndex + 1} of $total · '
-                '${question.dimension.label}',
+                l.questionProgress(
+                  '${vm.currentIndex + 1}',
+                  '$total',
+                  riskDimensionLabel(l, question.dimension),
+                ),
                 style: textTheme.bodyMedium?.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -89,7 +96,7 @@ class RiskTestScreen extends StatelessWidget {
                 onPressed: vm.selectedOption == null
                     ? null
                     : (vm.isLastQuestion ? vm.finishTest : vm.nextQuestion),
-                child: Text(vm.isLastQuestion ? 'See My Result' : 'Next'),
+                child: Text(vm.isLastQuestion ? l.seeMyResult : l.nextButton),
               ),
             ],
           ),

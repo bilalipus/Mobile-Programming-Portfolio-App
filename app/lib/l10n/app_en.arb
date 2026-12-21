@@ -1,0 +1,566 @@
+{
+  "@@locale": "en",
+  "navHome": "Home",
+  "navAddAsset": "Add Asset",
+  "navProfile": "Profile",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "greetingWithName": "{greeting}, {name}",
+  "@greetingWithName": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourAssets": "Your Assets",
+  "noAssets": "No assets yet.\nAdd your first one from the Add Asset tab.",
+  "trySamplePortfolio": "Try a sample portfolio",
+  "pricesLive": "Live prices · updated {time}",
+  "@pricesLive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pricesSample": "Live prices unavailable, showing sample prices. {time}",
+  "@pricesSample": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "boughtAtNow": "Bought at {paid} · Now {now}",
+  "@boughtAtNow": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "now": {
+        "type": "String"
+      }
+    }
+  },
+  "depositedAmount": "Deposited {amount}",
+  "@depositedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAssetTitle": "Delete asset?",
+  "deleteAssetBody": "{name} will be removed from your portfolio.",
+  "@deleteAssetBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "assetAdded": "{name} added",
+  "@assetAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pastYear": "Past year",
+  "today": "Today",
+  "valueHistoryNote": "Value of your current holdings over time.",
+  "totalBalance": "Total Balance",
+  "loadingHistory": "Loading price history…",
+  "otherSlice": "Other",
+  "gainToday": "today",
+  "gainThisWeek": "this week",
+  "gainAllTime": "all time",
+  "period1D": "1D",
+  "period1W": "1W",
+  "periodAll": "All",
+  "typeBist": "BIST",
+  "typeUs": "US Stock",
+  "typeCrypto": "Crypto",
+  "typeGold": "Gold",
+  "typeSilver": "Silver",
+  "typeForex": "Forex",
+  "typeDeposit": "Deposit",
+  "unitGram": "Gram",
+  "unitQuarter": "Quarter",
+  "unitHalf": "Half",
+  "unitFull": "Full",
+  "goldName": "{unit} Gold",
+  "@goldName": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "silverName": "Silver",
+  "depositName": "Deposit {rate}%",
+  "@depositName": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyShares": "shares",
+  "qtyPieces": "pcs",
+  "qtyGrams": "g",
+  "assetTypeLabel": "Asset type",
+  "addAssetButton": "Add Asset",
+  "quantityShares": "Quantity (shares)",
+  "pricePerShareTry": "Purchase price per share (₺)",
+  "pricePerShareUsd": "Purchase price per share ($)",
+  "quantityCoins": "Quantity (coins)",
+  "pricePerCoinUsd": "Purchase price per coin ($)",
+  "cryptoNote": "Crypto is tracked in dollars. Prices can swing a lot.",
+  "quantityGrams": "Quantity (grams)",
+  "quantityPieces": "Quantity (pieces)",
+  "pricePerGramTry": "Purchase price per gram (₺)",
+  "pricePerGoldUnitTry": "Purchase price per {unit} (₺)",
+  "@pricePerGoldUnitTry": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "amountDeposited": "Amount deposited (₺)",
+  "yearlyInterestRate": "Yearly interest rate (%)",
+  "startDate": "Start date",
+  "depositNote": "Interest is added daily: amount × rate × days / 365. Use the rate after tax to see what you will actually get.",
+  "unitLabel": "Unit",
+  "currencyLabel": "Currency",
+  "amountInCurrency": "Amount ({currency})",
+  "@amountInCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "purchaseRate": "Purchase rate (₺ per 1 {currency})",
+  "@purchaseRate": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "usNote": "US stocks are tracked in dollars, so no exchange rate is needed.",
+  "enterNumber": "Enter a number",
+  "mustBePositive": "Must be greater than 0",
+  "symbolLabel": "Symbol",
+  "symbolHintBist": "Ticker or company, e.g. THYAO",
+  "symbolHintCrypto": "Coin or name, e.g. BTC",
+  "symbolHintUs": "Ticker or company, e.g. AAPL",
+  "fieldRequired": "Required",
+  "noSymbolMatches": "No matches. You can still add the ticker as typed.",
+  "currencyUSD": "US Dollar",
+  "currencyEUR": "Euro",
+  "currencyGBP": "British Pound",
+  "currencyCHF": "Swiss Franc",
+  "currencyJPY": "Japanese Yen",
+  "currencyCAD": "Canadian Dollar",
+  "currencyAUD": "Australian Dollar",
+  "currencySAR": "Saudi Riyal",
+  "riskAssessment": "Risk Assessment",
+  "questionProgress": "Question {current} of {total} · {dimension}",
+  "@questionProgress": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "dimension": {
+        "type": "String"
+      }
+    }
+  },
+  "nextButton": "Next",
+  "seeMyResult": "See My Result",
+  "dimensionCapacity": "Your situation",
+  "dimensionTolerance": "Your comfort with risk",
+  "q1": "How old are you?",
+  "q1Hint": "Younger investors have more years to recover from a loss.",
+  "q1o1": "Under 30",
+  "q1o2": "30–39",
+  "q1o3": "40–49",
+  "q1o4": "50–59",
+  "q1o5": "60–69",
+  "q1o6": "70 or older",
+  "q2": "When will you need most of this money?",
+  "q2Hint": "Riskier assets need more time to make up for bad years.",
+  "q2o1": "Within 1 year",
+  "q2o2": "In 1–2 years",
+  "q2o3": "In 2–3 years",
+  "q2o4": "In 3–5 years",
+  "q2o5": "In 5–10 years",
+  "q2o6": "In more than 10 years",
+  "q3": "How many months of expenses do you have saved for emergencies?",
+  "q3Hint": "Without a cushion you may have to sell at a loss.",
+  "q3o1": "None",
+  "q3o2": "Less than 3 months",
+  "q3o3": "3–6 months",
+  "q3o4": "More than 6 months",
+  "q4": "What share of your total savings is this portfolio?",
+  "q4o1": "More than 75%",
+  "q4o2": "50–75%",
+  "q4o3": "25–50%",
+  "q4o4": "Less than 25%",
+  "q5": "How would you describe your income?",
+  "q5o1": "No regular income",
+  "q5o2": "Irregular",
+  "q5o3": "Regular, but it could change",
+  "q5o4": "Regular and secure",
+  "q6": "In a bad year, what is the largest loss you could accept without selling?",
+  "q6Hint": "A \"bad year\" is one of the worst 1 in 20 years.",
+  "q6o1": "I do not want any loss",
+  "q6o2": "Up to 3%",
+  "q6o3": "Up to 7%",
+  "q6o4": "Up to 15%",
+  "q6o5": "Up to 22%",
+  "q6o6": "Up to 35%",
+  "q6o7": "More than 35%",
+  "q7": "You invest ₺100,000 for one year. Which range of outcomes would you choose?",
+  "q7Hint": "Worst and best case in 19 out of 20 years. Higher possible gains come with deeper possible losses.",
+  "q7o1": "₺100,500 to ₺105,500",
+  "q7o2": "₺98,500 to ₺111,500",
+  "q7o3": "₺94,000 to ₺120,000",
+  "q7o4": "₺89,000 to ₺129,000",
+  "q7o5": "₺78,000 to ₺144,000",
+  "q7o6": "₺64,000 to ₺162,000",
+  "q8": "Your ₺100,000 falls to ₺80,000 in two months. What do you do?",
+  "q8o1": "Sell everything",
+  "q8o2": "Sell some of it",
+  "q8o3": "Wait and do nothing",
+  "q8o4": "Buy more while it is cheap",
+  "q9": "What have you invested in before?",
+  "q9o1": "Nothing yet",
+  "q9o2": "Deposits, gold or foreign currency",
+  "q9o3": "Funds or a few stocks",
+  "q9o4": "Stocks regularly, crypto or derivatives",
+  "q10": "What is your main goal?",
+  "q10o1": "Keep up with inflation without losing money",
+  "q10o2": "A steady income",
+  "q10o3": "Balanced growth",
+  "q10o4": "Long-term growth",
+  "q10o5": "Maximum growth, even with big swings",
+  "yourRiskLevel": "Your Risk Level",
+  "outOf7": "out of 7",
+  "levelSwings": "Portfolios at this level typically swing {range} a year.",
+  "@levelSwings": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "swing1": "under 0.5%",
+  "swing2": "0.5–2%",
+  "swing3": "2–5%",
+  "swing4": "5–10%",
+  "swing5": "10–15%",
+  "swing6": "15–25%",
+  "swing7": "over 25%",
+  "abilityToTakeRisk": "Ability to take risk",
+  "willingnessToTakeRisk": "Willingness to take risk",
+  "lowerOfTwo": "Your level is the lower of the two.",
+  "continueButton": "Continue",
+  "riskShort": "Risk",
+  "measuringRisk": "Measuring portfolio risk…",
+  "riskNotAvailable": "Portfolio risk is not available yet.",
+  "riskErrorNoHistory": "Could not load price history.",
+  "riskErrorNotEnough": "Not enough price history to measure risk.",
+  "riskSummary": "You {profile} · Portfolio {portfolio}",
+  "@riskSummary": {
+    "placeholders": {
+      "profile": {
+        "type": "String"
+      },
+      "portfolio": {
+        "type": "String"
+      }
+    }
+  },
+  "fitsShort": "Fits you",
+  "fitsLong": "Fits your profile",
+  "riskierShort": "Riskier",
+  "riskierLong": "Riskier than your profile",
+  "saferShort": "More cautious",
+  "saferLong": "More cautious than your profile",
+  "riskCheck": "Risk Check",
+  "yourRiskProfile": "Your risk profile",
+  "yourPortfolio": "Your portfolio",
+  "howMeasured": "How it is measured",
+  "annualVolatility": "Annual volatility: {value}",
+  "@annualVolatility": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "howMeasuredBody": "We take the daily price changes of your assets over the last {days} trading days, combine them by each asset's share of your portfolio, and place the yearly swing on the 1–7 scale used for investment funds.",
+  "@howMeasuredBody": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "sampleHistoryNote": "Live prices were unavailable, so this uses sample price history.",
+  "fitExplainFits": "The two levels are less than {steps} steps apart.",
+  "@fitExplainFits": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "fitExplainRiskier": "Your portfolio swings more than you said you are comfortable with. Lower-risk assets would bring it closer to your profile.",
+  "fitExplainSafer": "You are taking less risk than you said you are comfortable with.",
+  "suggestionsTitle": "Suggestions",
+  "insightsDisclaimer": "General information based on your answers and holdings, not investment advice.",
+  "insRiskierTitle": "Riskier than your profile",
+  "insRiskierBody": "Your portfolio swings about {swing} a year (level {portfolio}), more than your level {profile}. Moving some money from stocks or crypto into a deposit, gold or foreign currency would lower the swings.",
+  "@insRiskierBody": {
+    "placeholders": {
+      "swing": {
+        "type": "String"
+      },
+      "portfolio": {
+        "type": "String"
+      },
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "insSaferTitle": "You could take more risk",
+  "insSaferBody": "Your portfolio is at level {portfolio}, below your level {profile}. Over long periods, a larger share of stocks has usually grown more, with bigger swings on the way.",
+  "@insSaferBody": {
+    "placeholders": {
+      "portfolio": {
+        "type": "String"
+      },
+      "profile": {
+        "type": "String"
+      }
+    }
+  },
+  "insConcentrationTitle": "{name} is {share} of your portfolio",
+  "@insConcentrationTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insConcentrationBody": "If {name} fell 20%, your whole portfolio would fall about {drop}. Spreading money over more holdings reduces the damage one of them can do.",
+  "@insConcentrationBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "drop": {
+        "type": "String"
+      }
+    }
+  },
+  "insOneTypeTitle": "All your money is in {type}",
+  "@insOneTypeTitle": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "insOneTypeBody": "Assets of one kind tend to rise and fall together. Consider spreading into {suggestion}.",
+  "@insOneTypeBody": {
+    "placeholders": {
+      "suggestion": {
+        "type": "String"
+      }
+    }
+  },
+  "spreadFromStocks": "gold, foreign currency or a deposit, which often move differently",
+  "spreadFromMetals": "stocks or foreign currency",
+  "spreadFromForex": "gold or stocks",
+  "spreadFromDeposit": "stocks or gold for long-term growth",
+  "kindBist": "BIST stocks",
+  "kindUs": "US stocks",
+  "kindCrypto": "crypto",
+  "kindGold": "gold",
+  "kindSilver": "silver",
+  "kindForex": "foreign currency",
+  "kindDeposit": "deposits",
+  "insCryptoTitle": "Crypto is {share} of your portfolio",
+  "@insCryptoTitle": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insCryptoBody": "Crypto prices often swing more than 50% in a year. For level {level}, keeping it under {limit} limits the damage of a crash.",
+  "@insCryptoBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "insStocksHighTitle": "{share} of your money is in stocks and crypto",
+  "@insStocksHighTitle": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insStocksHighBody": "A typical mix for level {level} has about {target} in stocks and the rest in lower-risk assets like a deposit, gold or foreign currency.",
+  "@insStocksHighBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "insStocksLowTitle": "Only {share} of your money is in stocks and crypto",
+  "@insStocksLowTitle": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "insStocksLowBody": "A typical mix for level {level} has about {target} in stocks, which has usually grown more over the long run.",
+  "@insStocksLowBody": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "insLiraTitle": "All your assets are priced in lira",
+  "insLiraBody": "Gold, foreign currency or US stocks can protect part of your savings when the lira loses value; a deposit only does so if its rate beats inflation.",
+  "insGoodTitle": "Well spread for your profile",
+  "insGoodBody": "Your portfolio matches your risk level and is not tied to a single holding.",
+  "ageValue": "Age {age}",
+  "@ageValue": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "investor": "Investor",
+  "notSet": "Not set",
+  "retakeRiskTest": "Retake Risk Test",
+  "settingsTitle": "Settings",
+  "settingsSubtitle": "Name and age",
+  "signOut": "Sign Out",
+  "languageTitle": "Language",
+  "nameLabel": "Name",
+  "nameHelper": "Used in the greeting on Home",
+  "ageLabel": "Age",
+  "ageHelper": "Fills in the age question when you retake the risk test",
+  "settingsNote": "Saved on this phone only. Leave a field empty to remove it.",
+  "saveButton": "Save",
+  "settingsSaved": "Settings saved",
+  "ageWholeNumber": "Enter a whole number",
+  "ageRange": "Between {min} and {max}",
+  "@ageRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "tagline": "Know what you own. Know what you can handle.",
+  "createYourAccount": "Create your account",
+  "emailLabel": "E-mail",
+  "passwordLabel": "Password",
+  "atLeastCharacters": "At least {count} characters",
+  "@atLeastCharacters": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "hidePassword": "Hide password",
+  "showPassword": "Show password",
+  "repeatPassword": "Repeat password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "forgotPassword": "Forgot password?",
+  "createAccountButton": "Create Account",
+  "signInButton": "Sign In",
+  "haveAccount": "Already have an account? Sign in",
+  "newHere": "New here? Create an account",
+  "orDivider": "or",
+  "continueWithGoogle": "Continue with Google",
+  "enterEmail": "Enter your e-mail",
+  "enterValidEmail": "Enter a valid e-mail",
+  "enterPassword": "Enter a password",
+  "enterName": "Enter your name",
+  "authInvalidEmail": "That e-mail address is not valid.",
+  "authUserDisabled": "This account has been disabled.",
+  "authWrongCredentials": "E-mail or password is incorrect.",
+  "authEmailInUse": "An account with this e-mail already exists. Sign in instead.",
+  "authWeakPassword": "Choose a stronger password.",
+  "authTooManyRequests": "Too many attempts. Try again in a few minutes.",
+  "authNoInternet": "No internet connection.",
+  "authEmailSignInOff": "E-mail sign-in is not turned on for this app yet.",
+  "authUnknownError": "Something went wrong. Please try again.",
+  "authResetNeedsEmail": "Enter your e-mail above, then tap \"Forgot password?\".",
+  "authResetSent": "We sent a link to reset your password to {email}.",
+  "@authResetSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "authActionFailed": "{action} failed. Please try again.",
+  "@authActionFailed": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "actionGoogleSignIn": "Google sign-in",
+  "actionSignIn": "Sign-in",
+  "actionSignUp": "Sign-up",
+  "actionReset": "Reset"
+}

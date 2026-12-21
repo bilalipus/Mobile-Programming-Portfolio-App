@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/asset.dart';
 import '../models/currency.dart';
 import '../viewmodels/asset_view_model.dart';
@@ -78,14 +79,17 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
     // The screen may have closed while we were waiting.
     if (!mounted) return;
     _clearFields();
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text('${asset.displayName} added')));
+    final l = context.l10nOnce;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l.assetAdded(assetName(l, asset)))),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Asset')),
+      appBar: AppBar(title: Text(l.navAddAsset)),
       // iOS number pads have no return key: tapping outside a field or
       // scrolling the form closes the keyboard.
       body: GestureDetector(
@@ -98,14 +102,14 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(24),
             children: [
-              const _Label('Asset type'),
+              _Label(l.assetTypeLabel),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final type in AssetType.values)
                     ChoiceChip(
-                      label: Text(type.label),
+                      label: Text(assetTypeLabel(l, type)),
                       selected: _type == type,
                       showCheckmark: false,
                       onSelected: (_) => setState(() {
@@ -116,9 +120,9 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-              ..._fieldsForType(),
+              ..._fieldsForType(l),
               const SizedBox(height: 32),
-              FilledButton(onPressed: _submit, child: const Text('Add Asset')),
+              FilledButton(onPressed: _submit, child: Text(l.addAssetButton)),
             ],
           ),
         ),
@@ -128,7 +132,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
   }
 
   /// Each asset type asks for slightly different information.
-  List<Widget> _fieldsForType() {
+  List<Widget> _fieldsForType(AppLocalizations l) {
     const gap = SizedBox(height: 16);
 
     switch (_type) {
@@ -136,38 +140,39 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
         return [
           SymbolField(controller: _symbolController, market: AssetType.bist),
           gap,
-          _numberField(_quantityController, 'Quantity (shares)'),
+          _numberField(l, _quantityController, l.quantityShares),
           gap,
-          _numberField(_priceController, 'Purchase price per share (₺)'),
+          _numberField(l, _priceController, l.pricePerShareTry),
         ];
       case AssetType.crypto:
         return [
           SymbolField(controller: _symbolController, market: AssetType.crypto),
           gap,
-          _numberField(_quantityController, 'Quantity (coins)'),
+          _numberField(l, _quantityController, l.quantityCoins),
           gap,
-          _numberField(_priceController, 'Purchase price per coin (\$)'),
+          _numberField(l, _priceController, l.pricePerCoinUsd),
           const SizedBox(height: 8),
-          _note('Crypto is tracked in dollars. Prices can swing a lot.'),
+          _note(l.cryptoNote),
         ];
       case AssetType.silver:
         return [
-          _numberField(_quantityController, 'Quantity (grams)'),
+          _numberField(l, _quantityController, l.quantityGrams),
           gap,
-          _numberField(_priceController, 'Purchase price per gram (₺)'),
+          _numberField(l, _priceController, l.pricePerGramTry),
         ];
       case AssetType.deposit:
         return [
-          _numberField(_quantityController, 'Amount deposited (₺)'),
+          _numberField(l, _quantityController, l.amountDeposited),
           gap,
           _numberField(
+            l,
             _priceController,
-            'Yearly interest rate (%)',
+            l.yearlyInterestRate,
             allowZero: true,
           ),
           gap,
           InputDecorator(
-            decoration: const InputDecoration(labelText: 'Start date'),
+            decoration: InputDecoration(labelText: l.startDate),
             child: InkWell(
               onTap: _pickDepositStart,
               child: Row(
@@ -179,20 +184,17 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
             ),
           ),
           const SizedBox(height: 8),
-          _note(
-            'Interest is added daily: amount × rate × days / 365. Use the '
-            'rate after tax to see what you will actually get.',
-          ),
+          _note(l.depositNote),
         ];
       case AssetType.gold:
         final isGram = _goldUnit == GoldUnit.gram;
         return [
-          const _Label('Unit'),
+          _Label(l.unitLabel),
           SegmentedButton<GoldUnit>(
             showSelectedIcon: false,
             segments: [
               for (final unit in GoldUnit.values)
-                ButtonSegment(value: unit, label: Text(unit.label)),
+                ButtonSegment(value: unit, label: Text(goldUnitLabel(l, unit))),
             ],
             selected: {_goldUnit},
             onSelectionChanged: (selection) =>
@@ -200,18 +202,20 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
           ),
           gap,
           _numberField(
+            l,
             _quantityController,
-            isGram ? 'Quantity (grams)' : 'Quantity (pieces)',
+            isGram ? l.quantityGrams : l.quantityPieces,
           ),
           gap,
           _numberField(
+            l,
             _priceController,
-            'Purchase price per ${_goldUnit.label.toLowerCase()} (₺)',
+            l.pricePerGoldUnitTry(goldUnitLabel(l, _goldUnit).toLowerCase()),
           ),
         ];
       case AssetType.forex:
         return [
-          const _Label('Currency'),
+          _Label(l.currencyLabel),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -219,7 +223,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
               for (final currency in currencies)
                 ChoiceChip(
                   label: Text(currency.code),
-                  tooltip: currency.name,
+                  tooltip: currencyName(l, currency.code),
                   selected: _currency == currency.code,
                   showCheckmark: false,
                   onSelected: (_) =>
@@ -228,19 +232,19 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
             ],
           ),
           gap,
-          _numberField(_quantityController, 'Amount ($_currency)'),
+          _numberField(l, _quantityController, l.amountInCurrency(_currency)),
           gap,
-          _numberField(_priceController, 'Purchase rate (₺ per 1 $_currency)'),
+          _numberField(l, _priceController, l.purchaseRate(_currency)),
         ];
       case AssetType.us:
         return [
           SymbolField(controller: _symbolController, market: AssetType.us),
           gap,
-          _numberField(_quantityController, 'Quantity (shares)'),
+          _numberField(l, _quantityController, l.quantityShares),
           gap,
-          _numberField(_priceController, 'Purchase price per share (\$)'),
+          _numberField(l, _priceController, l.pricePerShareUsd),
           const SizedBox(height: 8),
-          _note('US stocks are tracked in dollars, so no exchange rate is needed.'),
+          _note(l.usNote),
         ];
     }
   }
@@ -268,6 +272,7 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
   }
 
   Widget _numberField(
+    AppLocalizations l,
     TextEditingController controller,
     String label, {
     bool allowZero = false,
@@ -278,9 +283,9 @@ class _AddAssetScreenState extends State<AddAssetScreen> {
       decoration: InputDecoration(labelText: label),
       validator: (value) {
         final number = _parse(value ?? '');
-        if (number == null) return 'Enter a number';
+        if (number == null) return l.enterNumber;
         if (number < 0 || (number == 0 && !allowZero)) {
-          return 'Must be greater than 0';
+          return l.mustBePositive;
         }
         return null;
       },

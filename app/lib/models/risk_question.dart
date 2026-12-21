@@ -1,3 +1,7 @@
+import 'dart:ui' show Locale;
+
+import '../l10n/app_localizations.dart';
+
 /// The two sides of an investor's risk profile.
 enum RiskDimension {
   /// Ability to take risk: can the user's finances survive a loss?
@@ -54,130 +58,133 @@ int ageOptionIndex(int age) => switch (age) {
   _ => 5,
 };
 
-/// The questions shown in the test. Each option's points are the risk
-/// level it supports; the scoring is in calculateRiskProfile.
-const riskQuestions = [
+/// The questions shown in the test, in English. Used for scoring (the
+/// points do not depend on the language) and in tests.
+final List<RiskQuestion> riskQuestions = buildRiskQuestions(
+  lookupAppLocalizations(const Locale('en')),
+);
+
+/// The questions with their texts in [l]'s language. Each option's points
+/// are the risk level it supports; the scoring is in calculateRiskProfile.
+List<RiskQuestion> buildRiskQuestions(AppLocalizations l) => [
   // ---- Ability to take risk ----
   RiskQuestion(
-    text: 'How old are you?',
+    text: l.q1,
     dimension: RiskDimension.capacity,
-    hint: 'Younger investors have more years to recover from a loss.',
+    hint: l.q1Hint,
     options: [
-      RiskOption('Under 30', 7),
-      RiskOption('30–39', 6),
-      RiskOption('40–49', 5),
-      RiskOption('50–59', 4),
-      RiskOption('60–69', 3),
-      RiskOption('70 or older', 2),
+      RiskOption(l.q1o1, 7),
+      RiskOption(l.q1o2, 6),
+      RiskOption(l.q1o3, 5),
+      RiskOption(l.q1o4, 4),
+      RiskOption(l.q1o5, 3),
+      RiskOption(l.q1o6, 2),
     ],
   ),
   RiskQuestion(
-    text: 'When will you need most of this money?',
+    text: l.q2,
     dimension: RiskDimension.capacity,
-    hint: 'Riskier assets need more time to make up for bad years.',
+    hint: l.q2Hint,
     options: [
-      RiskOption('Within 1 year', 1),
-      RiskOption('In 1–2 years', 2),
-      RiskOption('In 2–3 years', 3),
-      RiskOption('In 3–5 years', 4),
-      RiskOption('In 5–10 years', 6),
-      RiskOption('In more than 10 years', 7),
+      RiskOption(l.q2o1, 1),
+      RiskOption(l.q2o2, 2),
+      RiskOption(l.q2o3, 3),
+      RiskOption(l.q2o4, 4),
+      RiskOption(l.q2o5, 6),
+      RiskOption(l.q2o6, 7),
     ],
   ),
   RiskQuestion(
-    text: 'How many months of expenses do you have saved for emergencies?',
+    text: l.q3,
     dimension: RiskDimension.capacity,
-    hint: 'Without a cushion you may have to sell at a loss.',
+    hint: l.q3Hint,
     options: [
-      RiskOption('None', 1),
-      RiskOption('Less than 3 months', 3),
-      RiskOption('3–6 months', 5),
-      RiskOption('More than 6 months', 7),
+      RiskOption(l.q3o1, 1),
+      RiskOption(l.q3o2, 3),
+      RiskOption(l.q3o3, 5),
+      RiskOption(l.q3o4, 7),
     ],
   ),
   RiskQuestion(
-    text: 'What share of your total savings is this portfolio?',
+    text: l.q4,
     dimension: RiskDimension.capacity,
     options: [
-      RiskOption('More than 75%', 2),
-      RiskOption('50–75%', 3),
-      RiskOption('25–50%', 5),
-      RiskOption('Less than 25%', 7),
+      RiskOption(l.q4o1, 2),
+      RiskOption(l.q4o2, 3),
+      RiskOption(l.q4o3, 5),
+      RiskOption(l.q4o4, 7),
     ],
   ),
   RiskQuestion(
-    text: 'How would you describe your income?',
+    text: l.q5,
     dimension: RiskDimension.capacity,
     options: [
-      RiskOption('No regular income', 2),
-      RiskOption('Irregular', 3),
-      RiskOption('Regular, but it could change', 5),
-      RiskOption('Regular and secure', 7),
+      RiskOption(l.q5o1, 2),
+      RiskOption(l.q5o2, 3),
+      RiskOption(l.q5o3, 5),
+      RiskOption(l.q5o4, 7),
     ],
   ),
 
   // ---- Willingness to take risk ----
   RiskQuestion(
-    text: 'In a bad year, what is the largest loss you could accept '
-        'without selling?',
+    text: l.q6,
     dimension: RiskDimension.tolerance,
-    hint: 'A "bad year" is one of the worst 1 in 20 years.',
+    hint: l.q6Hint,
     // points = riskClassForVolatility(loss / 1.645)
     options: [
-      RiskOption('I do not want any loss', 1),
-      RiskOption('Up to 3%', 2), // σ ≈ 1.8%
-      RiskOption('Up to 7%', 3), // σ ≈ 4.3%
-      RiskOption('Up to 15%', 4), // σ ≈ 9.1%
-      RiskOption('Up to 22%', 5), // σ ≈ 13.4%
-      RiskOption('Up to 35%', 6), // σ ≈ 21.3%
-      RiskOption('More than 35%', 7), // σ > 21.3%
+      RiskOption(l.q6o1, 1),
+      RiskOption(l.q6o2, 2), // 3%: σ ≈ 1.8%
+      RiskOption(l.q6o3, 3), // 7%: σ ≈ 4.3%
+      RiskOption(l.q6o4, 4), // 15%: σ ≈ 9.1%
+      RiskOption(l.q6o5, 5), // 22%: σ ≈ 13.4%
+      RiskOption(l.q6o6, 6), // 35%: σ ≈ 21.3%
+      RiskOption(l.q6o7, 7), // σ > 21.3%
     ],
   ),
   RiskQuestion(
-    text: 'You invest ₺100,000 for one year. Which range of outcomes '
-        'would you choose?',
+    text: l.q7,
     dimension: RiskDimension.tolerance,
-    hint: 'Worst and best case in 19 out of 20 years. Higher possible '
-        'gains come with deeper possible losses.',
+    hint: l.q7Hint,
     // Each range is average ± 1.645 σ of a portfolio in that risk level.
     options: [
-      RiskOption('₺100,500 to ₺105,500', 2), // σ 1.5%
-      RiskOption('₺98,500 to ₺111,500', 3), // σ 4%
-      RiskOption('₺94,000 to ₺120,000', 4), // σ 8%
-      RiskOption('₺89,000 to ₺129,000', 5), // σ 12%
-      RiskOption('₺78,000 to ₺144,000', 6), // σ 20%
-      RiskOption('₺64,000 to ₺162,000', 7), // σ 30%
+      RiskOption(l.q7o1, 2), // σ 1.5%
+      RiskOption(l.q7o2, 3), // σ 4%
+      RiskOption(l.q7o3, 4), // σ 8%
+      RiskOption(l.q7o4, 5), // σ 12%
+      RiskOption(l.q7o5, 6), // σ 20%
+      RiskOption(l.q7o6, 7), // σ 30%
     ],
   ),
   RiskQuestion(
-    text: 'Your ₺100,000 falls to ₺80,000 in two months. What do you do?',
+    text: l.q8,
     dimension: RiskDimension.tolerance,
     options: [
-      RiskOption('Sell everything', 1),
-      RiskOption('Sell some of it', 3),
-      RiskOption('Wait and do nothing', 5),
-      RiskOption('Buy more while it is cheap', 7),
+      RiskOption(l.q8o1, 1),
+      RiskOption(l.q8o2, 3),
+      RiskOption(l.q8o3, 5),
+      RiskOption(l.q8o4, 7),
     ],
   ),
   RiskQuestion(
-    text: 'What have you invested in before?',
+    text: l.q9,
     dimension: RiskDimension.tolerance,
     options: [
-      RiskOption('Nothing yet', 2),
-      RiskOption('Deposits, gold or foreign currency', 3),
-      RiskOption('Funds or a few stocks', 5),
-      RiskOption('Stocks regularly, crypto or derivatives', 7),
+      RiskOption(l.q9o1, 2),
+      RiskOption(l.q9o2, 3),
+      RiskOption(l.q9o3, 5),
+      RiskOption(l.q9o4, 7),
     ],
   ),
   RiskQuestion(
-    text: 'What is your main goal?',
+    text: l.q10,
     dimension: RiskDimension.tolerance,
     options: [
-      RiskOption('Keep up with inflation without losing money', 2),
-      RiskOption('A steady income', 3),
-      RiskOption('Balanced growth', 4),
-      RiskOption('Long-term growth', 6),
-      RiskOption('Maximum growth, even with big swings', 7),
+      RiskOption(l.q10o1, 2),
+      RiskOption(l.q10o2, 3),
+      RiskOption(l.q10o3, 4),
+      RiskOption(l.q10o4, 6),
+      RiskOption(l.q10o5, 7),
     ],
   ),
 ];

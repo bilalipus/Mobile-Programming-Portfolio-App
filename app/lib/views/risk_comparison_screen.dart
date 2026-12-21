@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/portfolio_risk.dart';
 import '../viewmodels/asset_view_model.dart';
 import '../viewmodels/risk_math.dart';
 import '../viewmodels/risk_view_model.dart';
+import 'formatters.dart';
 import 'insights_card.dart';
 import 'risk_check_card.dart';
 
@@ -20,12 +22,13 @@ class RiskComparisonScreen extends StatelessWidget {
     final profile = context.watch<RiskViewModel>().profile;
     final risk = assets.portfolioRisk;
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final quiet = textTheme.bodyMedium?.copyWith(
       color: AppColors.textSecondary,
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Risk Check')),
+      appBar: AppBar(title: Text(l.riskCheck)),
       body: risk == null || profile == null
           ? ListView(
               padding: const EdgeInsets.all(16),
@@ -33,7 +36,7 @@ class RiskComparisonScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
                   child: Text(
-                    assets.riskError ?? 'Portfolio risk is not available yet.',
+                    assets.riskErrorIn(l) ?? l.riskNotAvailable,
                     textAlign: TextAlign.center,
                     style: quiet,
                   ),
@@ -51,13 +54,13 @@ class RiskComparisonScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _LevelRow(
-                          label: 'Your risk profile',
+                          label: l.yourRiskProfile,
                           level: profile.riskScore,
                           color: AppColors.gold,
                         ),
                         const SizedBox(height: 24),
                         _LevelRow(
-                          label: 'Your portfolio',
+                          label: l.yourPortfolio,
                           level: risk.riskClass,
                           color: AppColors.textPrimary,
                         ),
@@ -79,29 +82,25 @@ class RiskComparisonScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('How it is measured', style: textTheme.titleSmall),
+                        Text(l.howMeasured, style: textTheme.titleSmall),
                         const SizedBox(height: 8),
                         Text(
-                          'Annual volatility: '
-                          '${(risk.annualVolatility * 100).toStringAsFixed(1)}%',
+                          l.annualVolatility(
+                            formatShareOf(risk.annualVolatility * 100),
+                          ),
                           style: textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'We take the daily price changes of your assets over '
-                          'the last ${risk.days} trading days, combine them by '
-                          'each asset\'s share of your portfolio, and place the '
-                          'yearly swing on the 1–7 scale used for investment '
-                          'funds.',
+                          l.howMeasuredBody('${risk.days}'),
                           style: quiet,
                         ),
                         if (assets.usingSamplePrices) ...[
                           const SizedBox(height: 8),
                           Text(
-                            'Live prices were unavailable, so this uses sample '
-                            'price history.',
+                            l.sampleHistoryNote,
                             style: quiet,
                           ),
                         ],
@@ -183,14 +182,11 @@ class _FitMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final explanation = switch (fit) {
-      RiskFit.fits =>
-        'The two levels are less than $riskMismatchThreshold steps apart.',
-      RiskFit.riskier =>
-        'Your portfolio swings more than you said you are comfortable with. '
-            'Lower-risk assets would bring it closer to your profile.',
-      RiskFit.safer =>
-        'You are taking less risk than you said you are comfortable with.',
+      RiskFit.fits => l.fitExplainFits('$riskMismatchThreshold'),
+      RiskFit.riskier => l.fitExplainRiskier,
+      RiskFit.safer => l.fitExplainSafer,
     };
 
     return Column(

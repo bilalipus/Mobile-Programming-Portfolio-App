@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/settings_view_model.dart';
 
@@ -57,7 +58,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('Settings saved')));
+    ).showSnackBar(SnackBar(content: Text(context.l10nOnce.settingsSaved)));
     Navigator.of(context).pop();
   }
 
@@ -66,9 +67,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final quiet = Theme.of(
       context,
     ).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary);
+    final l = context.l10n;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l.settingsTitle)),
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () => FocusScope.of(context).unfocus(),
@@ -82,9 +84,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Name',
-                  helperText: 'Used in the greeting on Home',
+                decoration: InputDecoration(
+                  labelText: l.nameLabel,
+                  helperText: l.nameHelper,
                 ),
               ),
               const SizedBox(height: 16),
@@ -93,21 +95,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  labelText: 'Age',
-                  helperText: 'Fills in the age question when you retake '
-                      'the risk test',
+                decoration: InputDecoration(
+                  labelText: l.ageLabel,
+                  helperText: l.ageHelper,
                 ),
-                validator: validateAge,
+                validator: (value) => validateAge(value, l),
                 onFieldSubmitted: (_) => _save(),
               ),
               const SizedBox(height: 12),
               Text(
-                'Saved on this phone only. Leave a field empty to remove it.',
+                l.settingsNote,
                 style: quiet,
               ),
               const SizedBox(height: 32),
-              FilledButton(onPressed: _save, child: const Text('Save')),
+              FilledButton(onPressed: _save, child: Text(l.saveButton)),
             ],
           ),
         ),

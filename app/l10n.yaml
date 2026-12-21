@@ -1,0 +1,8 @@
+# Flutter's official translation setup: texts live in lib/l10n/app_*.arb,
+# and `flutter pub get` / `flutter run` generate the Dart code from them.
+arb-dir: lib/l10n
+output-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

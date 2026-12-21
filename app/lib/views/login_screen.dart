@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../viewmodels/auth_forms.dart';
 import '../viewmodels/auth_view_model.dart';
 
@@ -61,6 +62,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AuthViewModel>();
+    final l = context.l10n;
     final textTheme = Theme.of(context).textTheme;
     final quiet = textTheme.bodyMedium?.copyWith(
       color: AppColors.textSecondary,
@@ -89,9 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _creating
-                      ? 'Create your account'
-                      : 'Know what you own. Know what you can handle.',
+                  _creating ? l.createYourAccount : l.tagline,
                   textAlign: TextAlign.center,
                   style: quiet,
                 ),
@@ -102,8 +102,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.next,
                     autofillHints: const [AutofillHints.name],
-                    decoration: const InputDecoration(labelText: 'Name'),
-                    validator: validateName,
+                    decoration: InputDecoration(labelText: l.nameLabel),
+                    validator: (value) => validateName(value, l),
                   ),
                   gap,
                 ],
@@ -113,8 +113,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   textInputAction: TextInputAction.next,
                   autocorrect: false,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(labelText: 'E-mail'),
-                  validator: validateEmail,
+                  decoration: InputDecoration(labelText: l.emailLabel),
+                  validator: (value) => validateEmail(value, l),
                 ),
                 gap,
                 TextFormField(
@@ -129,12 +129,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         : AutofillHints.password,
                   ],
                   decoration: InputDecoration(
-                    labelText: 'Password',
+                    labelText: l.passwordLabel,
                     helperText: _creating
-                        ? 'At least $minPasswordLength characters'
+                        ? l.atLeastCharacters('$minPasswordLength')
                         : null,
                     suffixIcon: IconButton(
-                      tooltip: _showPassword ? 'Hide password' : 'Show password',
+                      tooltip: _showPassword ? l.hidePassword : l.showPassword,
                       icon: Icon(
                         _showPassword ? Icons.visibility_off : Icons.visibility,
                       ),
@@ -142,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           setState(() => _showPassword = !_showPassword),
                     ),
                   ),
-                  validator: validatePassword,
+                  validator: (value) => validatePassword(value, l),
                   onFieldSubmitted: (_) {
                     if (!_creating) _submit();
                   },
@@ -153,11 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: _confirmController,
                     obscureText: !_showPassword,
                     textInputAction: TextInputAction.done,
-                    decoration: const InputDecoration(
-                      labelText: 'Repeat password',
-                    ),
+                    decoration: InputDecoration(labelText: l.repeatPassword),
                     validator: (value) => value != _passwordController.text
-                        ? 'Passwords do not match'
+                        ? l.passwordsDoNotMatch
                         : null,
                     onFieldSubmitted: (_) => _submit(),
                   ),
@@ -169,14 +167,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       onPressed: vm.isBusy
                           ? null
                           : () => vm.sendPasswordReset(_emailController.text),
-                      child: const Text('Forgot password?'),
+                      child: Text(l.forgotPassword),
                     ),
                   )
                 else
                   gap,
-                if (vm.error != null) ...[
+                if (vm.hasError) ...[
                   Text(
-                    vm.error!,
+                    vm.errorIn(l)!,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.loss,
@@ -184,8 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   gap,
                 ],
-                if (vm.notice != null) ...[
-                  Text(vm.notice!, textAlign: TextAlign.center, style: quiet),
+                if (vm.hasNotice) ...[
+                  Text(vm.noticeIn(l)!, textAlign: TextAlign.center, style: quiet),
                   gap,
                 ],
                 FilledButton(
@@ -196,15 +194,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           height: 18,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(_creating ? 'Create Account' : 'Sign In'),
+                      : Text(_creating ? l.createAccountButton : l.signInButton),
                 ),
                 const SizedBox(height: 8),
                 TextButton(
                   onPressed: vm.isBusy ? null : _switchMode,
                   child: Text(
-                    _creating
-                        ? 'Already have an account? Sign in'
-                        : 'New here? Create an account',
+                    _creating ? l.haveAccount : l.newHere,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -213,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Expanded(child: Divider()),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('or', style: quiet),
+                      child: Text(l.orDivider, style: quiet),
                     ),
                     const Expanded(child: Divider()),
                   ],
@@ -222,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 OutlinedButton.icon(
                   onPressed: vm.isBusy ? null : vm.signInWithGoogle,
                   icon: const Icon(Icons.login),
-                  label: const Text('Continue with Google'),
+                  label: Text(l.continueWithGoogle),
                 ),
               ],
             ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../app_theme.dart';
+import '../l10n/l10n.dart';
 import '../models/asset.dart';
 import '../services/symbol_search_service.dart';
 
@@ -101,10 +102,11 @@ class _SymbolFieldState extends State<SymbolField> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l = context.l10n;
     final hint = switch (widget.market) {
-      AssetType.bist => 'Ticker or company, e.g. THYAO',
-      AssetType.crypto => 'Coin or name, e.g. BTC',
-      _ => 'Ticker or company, e.g. AAPL',
+      AssetType.bist => l.symbolHintBist,
+      AssetType.crypto => l.symbolHintCrypto,
+      _ => l.symbolHintUs,
     };
 
     return Column(
@@ -115,7 +117,7 @@ class _SymbolFieldState extends State<SymbolField> {
           textCapitalization: TextCapitalization.characters,
           autocorrect: false,
           decoration: InputDecoration(
-            labelText: 'Symbol',
+            labelText: l.symbolLabel,
             hintText: hint,
             helperText: _selected?.name,
             suffixIcon: _searching
@@ -131,7 +133,7 @@ class _SymbolFieldState extends State<SymbolField> {
           ),
           onChanged: _onChanged,
           validator: (value) =>
-              (value == null || value.trim().isEmpty) ? 'Required' : null,
+              (value == null || value.trim().isEmpty) ? l.fieldRequired : null,
         ),
         if (_suggestions.isNotEmpty)
           Card(
@@ -168,7 +170,7 @@ class _SymbolFieldState extends State<SymbolField> {
           Padding(
             padding: const EdgeInsets.only(top: 8, left: 12),
             child: Text(
-              'No matches. You can still add the ticker as typed.',
+              l.noSymbolMatches,
               style: textTheme.bodySmall?.copyWith(
                 color: AppColors.textSecondary,
               ),

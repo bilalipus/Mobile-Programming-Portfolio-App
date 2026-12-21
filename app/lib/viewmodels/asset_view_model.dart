@@ -1,5 +1,8 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/asset.dart';
 import '../models/portfolio_risk.dart';
 import '../models/return_period.dart';
@@ -9,12 +12,28 @@ import 'risk_math.dart';
 
 /// One slice of the allocation chart: a holding (or "Other") and its value.
 class AllocationSlice {
-  const AllocationSlice(this.label, this.valueTry, [this.type]);
+  const AllocationSlice(this.label, this.valueTry, [this.type, this.asset]);
+
+  /// The holding's English name; also what groups the same holding.
   final String label;
   final double valueTry;
 
   /// Null for "Other".
   final AssetType? type;
+
+  /// One of the holdings in this slice, to name it in the user's language.
+  /// Null for "Other".
+  final Asset? asset;
+}
+
+/// Why the portfolio's risk could not be measured.
+enum RiskProblem { noHistory, notEnoughHistory }
+
+/// The portfolio's value on one day, for the value chart.
+class ValuePoint {
+  const ValuePoint(this.day, this.valueTry);
+  final DateTime day;
+  final double valueTry;
 }
 
 /// Holds the user's assets, prices them and calculates gains and risk.
@@ -46,7 +65,10 @@ class AssetViewModel extends ChangeNotifier {
 
   PortfolioRisk? _portfolioRisk;
   bool _isCalculatingRisk = false;
-  String? _riskError;
+  RiskProblem? _riskProblem;
+
+  /// Portfolio value in TRY on each day of the last year, oldest first.
+  List<ValuePoint> _valueHistory = [];
 
   List<Asset> get assets => List.unmodifiable(_assets);
   bool get isLoading => _isLoading;
@@ -58,7 +80,22 @@ class AssetViewModel extends ChangeNotifier {
 
   PortfolioRisk? get portfolioRisk => _portfolioRisk;
   bool get isCalculatingRisk => _isCalculatingRisk;
-  String? get riskError => _riskError;
+  RiskProblem? get riskProblem => _riskProblem;
+
+  /// [riskProblem] as a message in [l]'s language.
+  String? riskErrorIn(AppLocalizations l) => switch (_riskProblem) {
+    null => null,
+    RiskProblem.noHistory => l.riskErrorNoHistory,
+    RiskProblem.notEnoughHistory => l.riskErrorNotEnough,
+  };
+
+  /// [riskProblem] in English, e.g. for logs and tests.
+  String? get riskError =>
+      riskErrorIn(lookupAppLocalizations(const Locale('en')));
+
+  /// What today's holdings were worth on each day of the last year, in
+  /// TRY, oldest first. Empty until price histories are loaded.
+  List<ValuePoint> get valueHistory => List.unmodifiable(_valueHistory);
 
   /// True when live prices could not be loaded and sample prices are shown.
   bool get usingSamplePrices => _prices.usingSampleData;
@@ -73,6 +110,11 @@ class AssetViewModel extends ChangeNotifier {
   /// Current value in the asset's own currency (USD for US stocks).
   double valueInCurrency(Asset asset) =>
       asset.units * (_unitPrice[asset.id] ?? 0);
+
+  /// Today's price of one quantity unit (a share, a coin, a gram, a dollar)
+  /// in the asset's currency, to show next to what was paid for it.
+  double currentPriceOf(Asset asset) =>
+      asset.quantity <= 0 ? 0 : valueInCurrency(asset) / asset.quantity;
 
   /// Current value in TRY.
   double valueOf(Asset asset) => asset.isUsd
@@ -155,19 +197,24 @@ class AssetViewModel extends ChangeNotifier {
   /// holding bought twice is one slice; small ones are grouped as "Other".
   List<AllocationSlice> get allocation {
     final byHolding = <String, double>{};
-    final typeOf = <String, AssetType>{};
+    final assetOf = <String, Asset>{};
     for (final asset in _assets) {
       byHolding.update(
         asset.displayName,
         (value) => value + valueOf(asset),
         ifAbsent: () => valueOf(asset),
       );
-      typeOf[asset.displayName] = asset.type;
+      assetOf[asset.displayName] = asset;
     }
     final slices = [
       for (final entry in byHolding.entries)
         if (entry.value > 0)
-          AllocationSlice(entry.key, entry.value, typeOf[entry.key]),
+          AllocationSlice(
+            entry.key,
+            entry.value,
+            assetOf[entry.key]!.type,
+            assetOf[entry.key],
+          ),
     ]..sort((a, b) => b.valueTry.compareTo(a.valueTry));
 
     if (slices.length <= maxChartSlices) return slices;
@@ -205,6 +252,66 @@ class AssetViewModel extends ChangeNotifier {
     await _storage.saveAssets(_assets);
     await _updateUsdTry();
     _unitPrice[asset.id] = await _currentUnitPrice(asset);
+    notifyListeners();
+    await _updateHistoriesAndRisk();
+  }
+
+  /// Fills an empty portfolio with a few example holdings, so the app can
+  /// be tried (or shown) without typing anything. Purchase prices are set
+  /// a little above or below today's prices, so both gains and losses show.
+  Future<void> addSamplePortfolio() async {
+    final now = DateTime.now();
+    final base = now.microsecondsSinceEpoch;
+    // type, symbol, quantity, gold unit, purchase price as a share of today's
+    final templates = [
+      (AssetType.bist, 'THYAO', 100.0, null, 0.90),
+      (AssetType.us, 'AAPL', 10.0, null, 0.85),
+      (AssetType.gold, 'GOLD', 4.0, GoldUnit.quarter, 0.80),
+      (AssetType.forex, 'USD', 1500.0, null, 0.95),
+      (AssetType.crypto, 'BTC', 0.02, null, 1.10),
+    ];
+
+    _assets = [..._assets];
+    for (var i = 0; i < templates.length; i++) {
+      final (type, symbol, quantity, goldUnit, priceShare) = templates[i];
+      final draft = Asset(
+        id: '${base + i}',
+        type: type,
+        symbol: symbol,
+        quantity: quantity,
+        purchasePrice: 0,
+        goldUnit: goldUnit,
+      );
+      final unitPrice = await _currentUnitPrice(draft);
+      // Price of one quantity unit: a quarter coin is ~1.6 grams of gold.
+      final pricePerItem = unitPrice * (draft.units / quantity);
+      _assets.add(
+        Asset(
+          id: draft.id,
+          type: type,
+          symbol: symbol,
+          quantity: quantity,
+          purchasePrice: pricePerItem * priceShare,
+          goldUnit: goldUnit,
+        ),
+      );
+      _unitPrice[draft.id] = unitPrice;
+    }
+    final deposit = Asset(
+      id: '${base + templates.length}',
+      type: AssetType.deposit,
+      symbol: 'TRY',
+      quantity: 50000,
+      purchasePrice: 1,
+      interestRate: 0.40,
+      startDate: now.subtract(const Duration(days: 90)),
+    );
+    _assets.add(deposit);
+    _unitPrice[deposit.id] = await _currentUnitPrice(deposit);
+
+    await _storage.saveAssets(_assets);
+    await _updateUsdTry(force: true);
+    _lastUpdated = DateTime.now();
     notifyListeners();
     await _updateHistoriesAndRisk();
   }
@@ -252,7 +359,8 @@ class AssetViewModel extends ChangeNotifier {
   Future<void> _updateHistoriesAndRisk() async {
     if (_assets.isEmpty || totalValueTry <= 0) {
       _portfolioRisk = null;
-      _riskError = null;
+      _riskProblem = null;
+      _valueHistory = [];
       notifyListeners();
       return;
     }
@@ -270,11 +378,18 @@ class AssetViewModel extends ChangeNotifier {
     notifyListeners(); // 1D / 1W gains can be shown now
 
     try {
+      _valueHistory = await _buildValueHistory();
+    } catch (e) {
+      debugPrint('Value history failed: $e');
+      _valueHistory = [];
+    }
+
+    try {
       await _measureRisk();
     } catch (e) {
       debugPrint('Portfolio risk failed: $e');
       _portfolioRisk = null;
-      _riskError = 'Could not load price history.';
+      _riskProblem = RiskProblem.noHistory;
     }
     _isCalculatingRisk = false;
     notifyListeners();
@@ -299,7 +414,7 @@ class AssetViewModel extends ChangeNotifier {
 
     if (commonDays.length < 30) {
       _portfolioRisk = null;
-      _riskError = 'Not enough price history to measure risk.';
+      _riskProblem = RiskProblem.notEnoughHistory;
       return;
     }
     final returns = [
@@ -315,7 +430,40 @@ class AssetViewModel extends ChangeNotifier {
       riskClass: riskClassForVolatility(volatility),
       days: commonDays.length,
     );
-    _riskError = null;
+    _riskProblem = null;
+  }
+
+  /// Value of today's holdings on every day all of them have a price:
+  /// the sum of units × that day's TRY price. A deposit grows with its
+  /// interest instead (and is worth nothing before it was opened).
+  Future<List<ValuePoint>> _buildValueHistory() async {
+    if (_assets.any((asset) => _history[asset.id] == null)) return [];
+    final histories = [for (final asset in _assets) await _historyTry(asset)];
+    final days =
+        histories
+            .map((history) => history.keys.toSet())
+            .reduce((a, b) => a.intersection(b))
+            .toList()
+          ..sort();
+
+    return [
+      for (final day in days)
+        ValuePoint(
+          DateTime.parse(day),
+          [
+            for (var i = 0; i < _assets.length; i++)
+              _assets[i].type == AssetType.deposit
+                  ? _depositValueOn(_assets[i], DateTime.parse(day))
+                  : _assets[i].units * histories[i][day]!,
+          ].fold(0.0, (sum, value) => sum + value),
+        ),
+    ];
+  }
+
+  double _depositValueOn(Asset asset, DateTime day) {
+    final start = asset.startDate;
+    if (start != null && day.isBefore(start)) return 0;
+    return asset.units * depositGrowth(asset, day);
   }
 
   /// One year of daily prices of one asset, in TRY. Risk is measured in

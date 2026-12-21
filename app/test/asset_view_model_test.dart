@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riskfolio/models/asset.dart';
 import 'package:riskfolio/models/return_period.dart';
 import 'package:riskfolio/services/mock_price_service.dart';
+import 'package:riskfolio/services/price_service.dart';
 import 'package:riskfolio/services/storage_service.dart';
 import 'package:riskfolio/viewmodels/asset_view_model.dart';
 
@@ -249,4 +250,81 @@ void main() {
     expect(vm.lastUpdated, isNotNull);
     expect(vm.lastUpdated!.isBefore(before), isFalse);
   });
+
+  test('shows today\'s price per coin next to the purchase price', () async {
+    final vm = await newViewModel();
+    const coins = Asset(
+      id: '1',
+      type: AssetType.gold,
+      symbol: 'GOLD',
+      quantity: 2,
+      purchasePrice: 4000, // per quarter coin
+      goldUnit: GoldUnit.quarter,
+    );
+    await vm.addAsset(coins);
+
+    // One quarter coin: 1.75 g × 0.916 of gold at ₺3,000 a gram.
+    expect(vm.currentPriceOf(coins), closeTo(1.75 * 0.916 * 3000, 0.001));
+  });
+
+  test('sample portfolio adds priced holdings and a value history', () async {
+    final vm = await newViewModel();
+    await vm.addSamplePortfolio();
+
+    expect(vm.assets, hasLength(6));
+    for (final asset in vm.assets) {
+      expect(asset.purchasePrice, greaterThan(0));
+      expect(vm.valueOf(asset), greaterThan(0));
+    }
+    expect(vm.portfolioRisk, isNotNull);
+    expect(vm.valueHistory.length, greaterThan(200));
+    // The last point of the chart is the last trading day's value: today's,
+    // give or take a weekend of deposit interest.
+    expect(
+      vm.valueHistory.last.valueTry,
+      closeTo(vm.totalValueTry, vm.totalValueTry * 0.01),
+    );
+  });
+
+  test('risk is measured when histories have different days', () async {
+    // Live BIST prices skip Turkish holidays; sample prices for the other
+    // assets do not. Only the days both have are used.
+    final vm = AssetViewModel(StorageService(), _HolidayPrices());
+    await vm.load();
+    await vm.addAsset(
+      const Asset(
+        id: '1',
+        type: AssetType.bist,
+        symbol: 'THYAO',
+        quantity: 10,
+        purchasePrice: 280,
+      ),
+    );
+    await vm.addAsset(
+      const Asset(
+        id: '2',
+        type: AssetType.us,
+        symbol: 'AAPL',
+        quantity: 2,
+        purchasePrice: 200,
+      ),
+    );
+
+    expect(vm.riskError, isNull);
+    expect(vm.portfolioRisk, isNotNull);
+    expect(vm.portfolioRisk!.days, lessThan(252));
+  });
+}
+
+/// Sample prices, except BIST is closed every tenth trading day.
+class _HolidayPrices extends MockPriceService {
+  @override
+  Future<DailyPrices> bistHistoryTry(String symbol) async {
+    final all = await super.bistHistoryTry(symbol);
+    final days = all.keys.toList()..sort();
+    return {
+      for (var i = 0; i < days.length; i++)
+        if (i % 10 != 5) days[i]: all[days[i]]!,
+    };
+  }
 }

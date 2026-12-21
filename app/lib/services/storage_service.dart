@@ -14,6 +14,7 @@ class StorageService {
   static const _assetsKey = 'assets';
   static const _nameKey = 'user_name';
   static const _ageKey = 'user_age';
+  static const _languageKey = 'language';
 
   Future<int?> loadRiskScore() async {
     final prefs = await SharedPreferences.getInstance();
@@ -55,6 +56,17 @@ class StorageService {
     settings.age == null
         ? await prefs.remove(_ageKey)
         : await prefs.setInt(_ageKey, settings.age!);
+  }
+
+  /// 'en' or 'tr'; null until the user picks a language in Profile.
+  Future<String?> loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_languageKey);
+  }
+
+  Future<void> saveLanguage(String code) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_languageKey, code);
   }
 
   Future<List<Asset>> loadAssets() async {
