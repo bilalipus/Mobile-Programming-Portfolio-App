@@ -43,14 +43,18 @@ Future<void> main() async {
   );
 }
 
-/// Starts Firebase. If it is not configured on this machine, the app
-/// still runs, just without sign-in.
 /// Web client ID of the Firebase project (google-services.json,
 /// oauth_client with client_type 3). Like the API keys in
 /// firebase_options.dart, this is a public ID, not a secret.
 const _googleWebClientId =
     '12199724446-i2ebljdi8nfd76to90mv83rd618i8fv6.apps.googleusercontent.com';
 
+/// For automated tests only (`--dart-define=SKIP_SIGN_IN=true`): Google
+/// sign-in cannot be clicked through by a test, so it is skipped.
+const _skipSignIn = bool.fromEnvironment('SKIP_SIGN_IN');
+
+/// Starts Firebase. If it is not configured on this machine, the app
+/// still runs, just without sign-in.
 Future<AuthService?> _startFirebase() async {
   try {
     final options = DefaultFirebaseOptions.currentPlatform;
@@ -89,7 +93,9 @@ class _StartGate extends StatelessWidget {
     final auth = context.watch<AuthViewModel>();
     final vm = context.watch<RiskViewModel>();
 
-    if (auth.isAvailable && !auth.isSignedIn) return const LoginScreen();
+    if (auth.isAvailable && !auth.isSignedIn && !_skipSignIn) {
+      return const LoginScreen();
+    }
     if (vm.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
