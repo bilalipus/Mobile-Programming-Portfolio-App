@@ -1,5 +1,5 @@
-/// Checks and messages for the sign-in and sign-up forms. Kept apart from
-/// Firebase so they can be unit tested.
+// Checks and messages for the sign-in and sign-up forms. Kept apart from
+// Firebase so they can be unit tested.
 
 /// Firebase's own minimum password length.
 const minPasswordLength = 6;
