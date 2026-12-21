@@ -52,7 +52,10 @@ Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) a
 | 📄 Design Justification | `Design Justification_ Portfolio & Risk Tracker App.pdf` |
 | 🔀 User Flow | `Mobil Programming Flow.pdf` |
 | 🧱 Architecture & Protocols | `Architecture and Protocols.pdf` |
-| 🎨 Wireframes · Mockups · Prototype | [Figma](https://www.figma.com/design/X0nQiwhuBcKXb1ha8SyQ9T/Portfolio-and-Risk-Management-App?node-id=0-1&t=FJPlks42g8Hpw5jh-1) |
+| 🩶 Wireframes (low fidelity, every screen) | [Riskfolio — Wireframes](https://claude.ai/artifact/N55DqXma8zAsPHoFCbE7Jj) |
+| 🎨 Mockups (final visual design) | [Riskfolio — Mockups](https://claude.ai/artifact/TAteLBvPakrfFjSkXuV5f9) |
+| ▶️ Prototype (clickable; press Play on "Sign in") | [Riskfolio — Prototype](https://claude.ai/artifact/1E96EKR48vUUAn4pUAQ4Zj) |
+| 🗂️ First design draft | [Figma](https://www.figma.com/design/X0nQiwhuBcKXb1ha8SyQ9T/Portfolio-and-Risk-Management-App?node-id=0-1&t=FJPlks42g8Hpw5jh-1) |
 
 ---
 
