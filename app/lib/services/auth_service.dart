@@ -2,10 +2,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// Google sign-in through Firebase Auth (OAuth 2.0).
-///
-/// Google returns an ID token to the app, and Firebase exchanges it for a
-/// signed-in Firebase user. Firebase keeps the user signed in between runs.
+/// Sign-in through Firebase Auth, two ways:
+/// - Google (OAuth 2.0): Google returns an ID token to the app, and
+///   Firebase exchanges it for a signed-in Firebase user.
+/// - E-mail and password: an account kept by Firebase.
+/// Firebase keeps the user signed in between runs.
 class AuthService {
   AuthService({this.iosClientId, this.serverClientId});
 
@@ -23,8 +24,36 @@ class AuthService {
 
   User? get currentUser => _auth.currentUser;
 
-  /// Emits the user when they sign in and null when they sign out.
-  Stream<User?> authStateChanges() => _auth.authStateChanges();
+  /// Emits the user when they sign in, sign out (null) or change their
+  /// profile, e.g. when a new account gets its name.
+  Stream<User?> userChanges() => _auth.userChanges();
+
+  /// Signs in to an existing e-mail account. Throws FirebaseAuthException.
+  Future<User?> signInWithEmail(String email, String password) async {
+    final result = await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    return result.user;
+  }
+
+  /// Creates an e-mail account and signs in to it.
+  Future<User?> createAccount({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final result = await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    await result.user?.updateDisplayName(name.trim());
+    return result.user;
+  }
+
+  /// Sends a link to reset a forgotten password.
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: email.trim());
 
   Future<void> _initGoogle() async {
     if (_googleReady) return;
@@ -58,8 +87,16 @@ class AuthService {
   }
 
   Future<void> signOut() async {
-    await _initGoogle();
-    await _google.signOut();
+    // Only Google accounts are also signed in to Google on the device.
+    final usedGoogle =
+        _auth.currentUser?.providerData.any(
+          (info) => info.providerId == GoogleAuthProvider.PROVIDER_ID,
+        ) ??
+        false;
+    if (usedGoogle) {
+      await _initGoogle();
+      await _google.signOut();
+    }
     await _auth.signOut();
   }
 }
