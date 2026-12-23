@@ -42,6 +42,54 @@ MVVM with Provider.
 
 Built with Flutter 3.47.8 (Dart 3.13.7).
 
+## Price data (API)
+
+Prices come from Yahoo Finance's public JSON endpoints over HTTPS. They need no API key, but they are not an official, documented API, so requests can be limited.
+
+| Endpoint | Used for |
+|---|---|
+| `GET https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1d&interval=1d` | Latest price (`meta.regularMarketPrice`) |
+| `GET https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1y&interval=1d` | One year of daily closing prices |
+| `GET https://query1.finance.yahoo.com/v1/finance/search?q={text}` | Symbol suggestions |
+
+| Asset | Yahoo symbol | Example |
+|---|---|---|
+| BIST stock | `{ticker}.IS` | `THYAO.IS` |
+| US stock | `{ticker}` | `AAPL` |
+| Crypto | `{coin}-USD` | `BTC-USD` |
+| Currency | `{currency}TRY=X` | `USDTRY=X` |
+| Gold / silver | `GC=F` / `SI=F` | US dollars per ounce |
+
+Gold and silver are converted to liras per gram: ounce price × USD/TRY ÷ 31.1035. Time deposits need no API; they grow with simple interest: amount × (1 + rate × days ÷ 365).
+
+Latest prices are cached for 1 minute and price history for 1 hour. If a request fails, the app uses sample prices and shows a note.
+
+## Risk calculation
+
+The app uses **historical volatility**, calculated from past prices. This is not implied volatility (IV), which is derived from option prices.
+
+1. Daily return of each asset, from closing prices in TRY:
+
+$$r_t = \frac{P_t}{P_{t-1}} - 1$$
+
+2. Covariance between every pair of assets, over the $n$ daily returns they share:
+
+$$\Sigma_{ij} = \frac{1}{n-1} \sum_{t=1}^{n} (r_{i,t} - \bar{r}_i)(r_{j,t} - \bar{r}_j)$$
+
+3. Yearly portfolio volatility, where $w$ is each asset's share of the total value and 252 is the number of trading days in a year:
+
+$$\sigma = \sqrt{w^T \Sigma w} \cdot \sqrt{252}$$
+
+4. The result is placed on the 1–7 scale:
+
+| Level | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| Yearly volatility | < 0.5% | 0.5–2% | 2–5% | 5–10% | 10–15% | 15–25% | ≥ 25% |
+
+If the portfolio is 2 or more levels above your test result, the app says it is riskier than your profile; 2 or more below, safer. At least 30 common trading days are needed. Time deposits count as having no price swings.
+
+The code is in `app/lib/services/yahoo_price_service.dart` and `app/lib/viewmodels/risk_math.dart`.
+
 ## Running
 
 ```bash
