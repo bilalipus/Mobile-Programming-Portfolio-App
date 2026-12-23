@@ -1,6 +1,3 @@
-// Checks and messages for the sign-in and sign-up forms. Kept apart from
-// Firebase so they can be unit tested. Messages are in English unless
-// [strings] is given.
 
 import 'dart:ui' show Locale;
 

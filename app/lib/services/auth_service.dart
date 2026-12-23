@@ -2,11 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-/// Sign-in through Firebase Auth, two ways:
-/// - Google (OAuth 2.0): Google returns an ID token to the app, and
-///   Firebase exchanges it for a signed-in Firebase user.
-/// - E-mail and password: an account kept by Firebase.
-/// Firebase keeps the user signed in between runs.
 class AuthService {
   AuthService({this.iosClientId, this.serverClientId});
 

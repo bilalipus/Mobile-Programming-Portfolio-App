@@ -1,7 +1,3 @@
-// Small helpers to show money and percentages consistently.
-//
-// They follow the app's language (Intl.defaultLocale, set by
-// SettingsViewModel): English 12,345.60 · Turkish 12.345,60.
 
 import 'package:intl/intl.dart';
 

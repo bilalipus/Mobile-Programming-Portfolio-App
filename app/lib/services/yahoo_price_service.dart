@@ -15,11 +15,6 @@ class PriceFetchException implements Exception {
   String toString() => 'PriceFetchException: $message';
 }
 
-/// Real market prices from Yahoo Finance's public chart endpoint
-/// (REST over HTTPS, JSON response).
-///
-/// Yahoo has no official API, so requests can be rate limited. Wrap this
-/// service in a FallbackPriceService so the app falls back to sample prices.
 class YahooPriceService implements PriceService {
   YahooPriceService({
     http.Client? client,
@@ -203,9 +198,6 @@ class YahooPriceService implements PriceService {
     }
   }
 
-  /// Reads the daily closes of a chart response:
-  /// `timestamp[i]` (seconds, UTC) pairs with `indicators.quote[0].close[i]`.
-  /// Days with no close (null) are skipped.
   static DailyPrices parseChartHistory(String body, String yahooSymbol) {
     try {
       final json = jsonDecode(body) as Map<String, dynamic>;

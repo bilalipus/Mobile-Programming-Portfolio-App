@@ -9,15 +9,6 @@ import '../services/storage_service.dart';
 /// Ability, willingness and the resulting risk level.
 typedef RiskProfileResult = ({int capacity, int tolerance, int score});
 
-/// Turns the answers of the risk test into a level from 1 to 7.
-///
-/// Every answer supports a risk level (its points). For each dimension
-/// the levels are averaged and rounded:
-///   capacity  = ability to take risk (age, time, savings, income)
-///   tolerance = willingness to take risk (loss limits, reactions, goals)
-/// The profile is the LOWER of the two: someone who wants risk but cannot
-/// afford a loss, or who can afford it but would panic, should not get a
-/// risky portfolio.
 RiskProfileResult calculateRiskProfile(
   List<RiskQuestion> questions,
   List<int> answers,
@@ -102,10 +93,6 @@ class RiskViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Starts the test again from the first question (from Profile).
-  /// The old score stays saved until the new test is finished.
-  /// Starts the test again. With [age] (from Settings), the age question
-  /// is answered already; the user can still change it.
   void startRetake({int? age}) {
     _isRetaking = true;
     _currentIndex = 0;

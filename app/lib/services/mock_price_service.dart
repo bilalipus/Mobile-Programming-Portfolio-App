@@ -93,10 +93,6 @@ class MockPriceService implements PriceService {
   @override
   void beginRefresh() {}
 
-  /// The last 252 weekdays of prices that move randomly by about
-  /// [dailySwing] a day and end at [end].
-  /// The seed comes from the symbol, so the same symbol always gets the
-  /// same history.
   static DailyPrices _sampleHistory(
     String symbol, {
     required double end,

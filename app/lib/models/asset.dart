@@ -15,7 +15,6 @@ enum AssetType {
   bool get isUsd => this == us || this == crypto;
 }
 
-
 /// Gold units. Turkish gold coins are 22 karat (916/1000 pure), so each
 /// coin is converted to grams of pure gold and valued with the gram price.
 enum GoldUnit {
@@ -138,9 +137,6 @@ String _trimNumber(double value) => value == value.roundToDouble()
     ? value.toInt().toString()
     : value.toStringAsFixed(1);
 
-/// Value of 1 TRY deposited at [asset.startDate], on [day]: simple yearly
-/// interest, accrued daily (1 + rate × days / 365). Before the start
-/// date it is 1.
 double depositGrowth(Asset asset, DateTime day) {
   final start = asset.startDate ?? day;
   final days = DateTime.utc(day.year, day.month, day.day)

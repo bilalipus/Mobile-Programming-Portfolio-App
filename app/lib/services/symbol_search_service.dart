@@ -23,10 +23,6 @@ class SymbolSuggestion {
   int get hashCode => symbol.hashCode;
 }
 
-/// Finds tickers by symbol or company name for the Add Asset form.
-///
-/// Asks Yahoo Finance's search endpoint first; if that fails or finds
-/// nothing, searches the built-in list of well-known companies.
 class SymbolSearchService {
   SymbolSearchService({
     http.Client? client,

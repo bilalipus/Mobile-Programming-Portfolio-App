@@ -36,10 +36,6 @@ class ValuePoint {
   final double valueTry;
 }
 
-/// Holds the user's assets, prices them and calculates gains and risk.
-///
-/// US stocks are tracked in dollars: their value and gain are in USD, and
-/// they are converted to TRY at today's rate only for the totals.
 class AssetViewModel extends ChangeNotifier {
   AssetViewModel(this._storage, this._prices);
 
@@ -256,9 +252,6 @@ class AssetViewModel extends ChangeNotifier {
     await _updateHistoriesAndRisk();
   }
 
-  /// Fills an empty portfolio with a few example holdings, so the app can
-  /// be tried (or shown) without typing anything. Purchase prices are set
-  /// a little above or below today's prices, so both gains and losses show.
   Future<void> addSamplePortfolio() async {
     final now = DateTime.now();
     final base = now.microsecondsSinceEpoch;
@@ -395,11 +388,6 @@ class AssetViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Measures the portfolio's risk from one year of daily prices:
-  /// 1. each asset's daily price in TRY, on the days all assets have a price
-  /// 2. daily returns of each asset
-  /// 3. covariance matrix Σ and weights w (each asset's share of the value)
-  /// 4. σ = √(wᵀ Σ w) × √252, mapped to the 1–7 scale
   Future<void> _measureRisk() async {
     if (_assets.any((asset) => _history[asset.id] == null)) {
       throw StateError('missing price history');
@@ -433,9 +421,6 @@ class AssetViewModel extends ChangeNotifier {
     _riskProblem = null;
   }
 
-  /// Value of today's holdings on every day all of them have a price:
-  /// the sum of units × that day's TRY price. A deposit grows with its
-  /// interest instead (and is worth nothing before it was opened).
   Future<List<ValuePoint>> _buildValueHistory() async {
     if (_assets.any((asset) => _history[asset.id] == null)) return [];
     final histories = [for (final asset in _assets) await _historyTry(asset)];
@@ -466,9 +451,6 @@ class AssetViewModel extends ChangeNotifier {
     return asset.units * depositGrowth(asset, day);
   }
 
-  /// One year of daily prices of one asset, in TRY. Risk is measured in
-  /// lira, so a dollar asset's history is combined with the USD/TRY rate.
-  /// Only the price changes matter, so the unit (gram, coin) does not.
   Future<DailyPrices> _historyTry(Asset asset) async => asset.isUsd
       ? combineDaily(
           _history[asset.id]!,
@@ -478,10 +460,6 @@ class AssetViewModel extends ChangeNotifier {
       : _history[asset.id]!;
 }
 
-/// A deposit for the risk calculation: it has no price risk, so its
-/// "price" is flat (interest is steady, it does not swing). Weekdays of
-/// the last year, like market prices, so it lines up with other assets.
-/// Its gains come from [depositGrowth] instead.
 DailyPrices depositHistory(Asset asset, DateTime now) {
   final today = DateTime.utc(now.year, now.month, now.day);
   return {

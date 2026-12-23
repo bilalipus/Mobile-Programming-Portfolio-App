@@ -1,8 +1,3 @@
-// Helpers around the generated AppLocalizations class: which language to
-// use, and translated names for the app's enums.
-//
-// The texts themselves are in app_en.arb and app_tr.arb. Flutter turns
-// them into app_localizations.dart when the app is built.
 
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';

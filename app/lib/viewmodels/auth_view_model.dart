@@ -7,10 +7,6 @@ import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
 import 'auth_forms.dart';
 
-/// Signed-in state for the screens.
-///
-/// When Firebase could not start (for example no firebase_options.dart on
-/// this machine yet), [service] is null and the app runs without sign-in.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this.service) {
     if (service == null) return;

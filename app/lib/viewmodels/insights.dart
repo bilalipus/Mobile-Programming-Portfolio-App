@@ -18,9 +18,6 @@ class Insight {
   final String body;
 }
 
-/// Typical share of growth assets (stocks and crypto) in a portfolio at
-/// each risk level (1–7). The rest is in lower-risk assets such as
-/// deposits, gold or foreign currency.
 const typicalStockShare = [0.0, 0.10, 0.25, 0.45, 0.60, 0.75, 0.90];
 
 /// Up to this risk level, crypto above [cryptoLimit] gets a warning.
@@ -30,9 +27,6 @@ const cryptoLimit = 0.10;
 /// A holding above this share of the portfolio counts as concentrated.
 const concentrationLimit = 0.40;
 
-/// Rule-based suggestions from the user's risk level, the measured
-/// portfolio risk and how the money is spread. Most important first.
-/// Texts are in English unless [strings] is given.
 List<Insight> buildInsights({
   required int? profileLevel,
   required PortfolioRisk? risk,

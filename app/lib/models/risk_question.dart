@@ -42,10 +42,6 @@ class RiskQuestion {
   final String? hint;
 }
 
-/// How likely a "bad year" is in the questions: the worst 5% of years.
-/// For normally distributed yearly returns that is 1.645 standard
-/// deviations below the average, so a maximum loss L means a yearly
-/// volatility of about σ = L / 1.645 (see riskClassForVolatility).
 const badYearZ = 1.645;
 
 /// Which option of the age question (the first one) fits [age].

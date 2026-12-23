@@ -10,12 +10,6 @@ enum ReturnPeriod {
   final String label;
 }
 
-/// Price of one unit at the start of [period], read from [history]:
-/// - day: the close before the latest close (so on a weekend it shows
-///   Friday's move, not zero)
-/// - week: the last close at least 7 days before the latest close
-/// Returns null when the history is too short, and for [ReturnPeriod.all],
-/// which starts at the purchase price instead.
 double? priceAtStart(DailyPrices history, ReturnPeriod period) {
   final days = history.keys.toList()..sort();
   if (days.length < 2) return null;

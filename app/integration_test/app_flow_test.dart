@@ -13,14 +13,6 @@ import 'package:riskfolio/views/risk_check_card.dart';
 import 'package:riskfolio/views/risk_comparison_screen.dart';
 import 'package:riskfolio/views/settings_screen.dart';
 
-/// Walks through the whole app on a real device or simulator:
-/// risk test -> add assets -> Home -> risk check -> Profile.
-///
-/// Run with screenshots:
-///   flutter drive --driver=test_driver/integration_test.dart \
-///     --target=integration_test/app_flow_test.dart
-/// Add --dart-define=DEMO=true to slow it down for a screen recording and
-/// print a caption line (CAPTION|time|text) at each step.
 const demo = bool.fromEnvironment('DEMO');
 
 void main() {

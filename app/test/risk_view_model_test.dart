@@ -22,9 +22,6 @@ void main() {
       ),
   ];
 
-  /// Picks, for every question, an option worth [capacity] points on
-  /// capacity questions and [tolerance] on tolerance questions (or the
-  /// nearest one).
   List<int> answersFor(int capacity, int tolerance) => [
     for (final q in riskQuestions)
       () {
