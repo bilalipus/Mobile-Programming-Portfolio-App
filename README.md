@@ -1,73 +1,78 @@
-# 📈 Riskfolio
-### Mobile Portfolio & Risk Tracker
+# Riskfolio
 
-> Know what you own. Know what you can handle.
+Mobile portfolio and risk tracker – MTM4186 Mobile Programming, Yıldız Technical University (Team 26)
 
-Riskfolio is a Flutter mobile app that brings all your investments — **BIST stocks, Gold, Forex and SPY** — into one clean dashboard, and helps you discover your **investor profile on a scale of 1 to 7**.
+Riskfolio keeps your investments in one place and tells you whether your portfolio is riskier than you are comfortable with. You take a short risk test, add what you own, and the app compares the two.
 
----
+- GitHub: https://github.com/bilalipus/Mobile-Programming-Portfolio-App
 
-## ✨ Features
+## Features
 
-- **All assets in one place** - track BIST, Gold, Forex and SPY together
-- **Live market prices** - pulled from a financial API
-- **Risk assessment test** - a short quiz that places you on a 1–7 risk scale
-- **Asset allocation chart** - see your portfolio distribution at a glance
-- **Profit & loss tracking** - clear green/red indicators
+- **Sign in** with e-mail or Google (Firebase). You can also continue as a guest; your data then stays on the phone.
+- **Risk test**: 10 questions. The first five are about your situation (age, income, savings, time horizon), the last five about how much loss you can accept. Your level from 1 to 7 is the lower of the two scores.
+- **Assets**: BIST stocks, US stocks, crypto, gold, silver, foreign currencies and time deposits. Typing 3 letters of a symbol shows suggestions.
+- **Prices** come from Yahoo Finance. If it can't be reached, the app shows sample prices and says so.
+- **Home** shows the total value in the middle of an allocation chart, and the return for 1 day, 1 week or since purchase. US stock gains are shown in dollars.
+- **Portfolio risk** is the historical volatility of your holdings over the last year (daily prices, weighted by value, annualized). It is converted to the same 1–7 scale and compared with your test result.
+- **Suggestions** such as "crypto is a large part of your portfolio" or "everything is in one asset type", depending on your risk level.
+- **Greeting** on Home changes with the time of day (good morning / afternoon / evening) and uses your name.
+- **Profile**: name and age, retake the test, Turkish / English, sign out.
 
----
-
-## 🎨 Design
-
-| Element | Choice | Why |
-|---|---|---|
-| Background | Dark Navy `#0F172A` | Easy on the eyes, dark mode first |
-| Accent | Gold `#F59E0B` | Strong contrast, a nod to wealth and value |
-| Profit | Green `#10B981` | Industry standard for gains |
-| Loss | Red `#EF4444` | Industry standard for losses |
-| Font | Inter | Highly readable numbers on small screens |
-
-Card-based layout, one-handed bottom navigation (Home · Add Asset · Profile) and large tap targets.
-
----
-
-## 🏗️ Architecture
-
-**MVVM (Model–View–ViewModel)** with Provider
-
-- **Model** - `Asset`, `UserProfile`
-- **View** - Flutter screens such as `DashboardScreen`, `RiskResultScreen`
-- **ViewModel** - `AssetProvider`: fetches prices, calculates the risk score, updates the UI
-
-**Flutter version:** both teammates use **Flutter 3.47.8 (stable, Dart 3.13.7)**. Check with `flutter --version` before working.
-
-**Protocols:** REST over HTTPS · JSON parsing · OAuth 2.0 · Local storage (`shared_preferences`)
-
----
-
-## 📂 Deliverables
+## Design
 
 | | |
 |---|---|
-| 📄 Design Justification | `Design Justification_ Portfolio & Risk Tracker App.pdf` |
-| 🔀 User Flow | `Mobil Programming Flow.pdf` |
-| 🧱 Architecture & Protocols | `Architecture and Protocols.pdf` |
-| 🩶 Wireframes (low fidelity, every screen) | [Figma - Wireframes page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-613) |
-| 🎨 Mockups (final visual design) | [Figma - Mockups page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=0-1) |
-| ▶️ Prototype (clickable, starts at "Sign in") | [Figma - Prototype page](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-2) · [▶ Play](https://www.figma.com/proto/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-3&starting-point-node-id=3%3A3) |
-| 🗂️ First design draft | [Figma](https://www.figma.com/design/X0nQiwhuBcKXb1ha8SyQ9T/Portfolio-and-Risk-Management-App?node-id=0-1&t=FJPlks42g8Hpw5jh-1) |
+| Background | Dark navy `#0F172A` |
+| Accent | Gold `#F59E0B` |
+| Profit / loss | Green `#10B981` / red `#EF4444` |
+| Font | Inter |
 
----
+Card layout with a bottom navigation bar (Home, Add Asset, Profile).
 
-## 👥 Team
+## Architecture
+
+MVVM with Provider.
+
+- Models: `Asset`, `UserProfile`, `RiskQuestion`, `PortfolioRisk`, `UserSettings`
+- Views: login, risk test, dashboard, add asset, risk comparison, profile, settings
+- View models: `AuthViewModel`, `RiskViewModel`, `AssetViewModel`, `SettingsViewModel`
+- Services: Yahoo Finance prices (with a sample-price fallback), symbol search, Firebase Auth, local storage with `shared_preferences`
+
+Built with Flutter 3.47.8 (Dart 3.13.7).
+
+## Running
+
+```bash
+cd app
+flutter pub get
+flutter run
+```
+
+Tests:
+
+```bash
+flutter test
+flutter drive --driver=test_driver/integration_test.dart \
+  --target=integration_test/app_flow_test.dart --dart-define=SKIP_SIGN_IN=true
+```
+
+## Deliverables
+
+| | |
+|---|---|
+| Design justification | `Design Justification_ Portfolio & Risk Tracker App.pdf` |
+| User flow | `Mobil Programming Flow.pdf` |
+| Architecture & protocols | `Architecture and Protocols.pdf` |
+| Wireframes | [Figma](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-613) |
+| Mockups | [Figma](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=0-1) |
+| Prototype | [Figma](https://www.figma.com/design/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-2) · [Play](https://www.figma.com/proto/7Uqqtfn9hqFV2WOB6BQZfA/Riskfolio?node-id=3-3&starting-point-node-id=3%3A3) |
+| First design draft | [Figma](https://www.figma.com/design/X0nQiwhuBcKXb1ha8SyQ9T/Portfolio-and-Risk-Management-App?node-id=0-1&t=FJPlks42g8Hpw5jh-1) |
+
+## Team
 
 | Name | Student No |
 |---|---|
 | Bilal Aytepe | 23058002 |
 | Tayfur Durlanık | 22058020 |
 
-*Gemini and Claude were used as assistants.*
-
----
-
-<sub>MTM4186 Mobile Programming · Yıldız Technical University</sub>
+Gemini and Claude were used as assistants.
