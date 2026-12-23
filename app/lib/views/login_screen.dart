@@ -220,6 +220,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   icon: const Icon(Icons.login),
                   label: Text(l.continueWithGoogle),
                 ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: vm.isBusy ? null : vm.continueAsGuest,
+                  icon: const Icon(Icons.person_outline),
+                  label: Text(l.continueAsGuest),
+                ),
               ],
             ),
           ),

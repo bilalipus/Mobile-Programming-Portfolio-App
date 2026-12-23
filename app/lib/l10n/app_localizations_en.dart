@@ -865,6 +865,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithGoogle => 'Continue with Google';
 
   @override
+  String get continueAsGuest => 'Continue as guest';
+
+  @override
   String get enterEmail => 'Enter your e-mail';
 
   @override

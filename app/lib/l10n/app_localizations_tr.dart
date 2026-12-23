@@ -864,6 +864,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get continueWithGoogle => 'Google ile devam et';
 
   @override
+  String get continueAsGuest => 'Misafir olarak devam et';
+
+  @override
   String get enterEmail => 'E-postanı gir';
 
   @override

@@ -529,6 +529,7 @@
   "newHere": "New here? Create an account",
   "orDivider": "or",
   "continueWithGoogle": "Continue with Google",
+  "continueAsGuest": "Continue as guest",
   "enterEmail": "Enter your e-mail",
   "enterValidEmail": "Enter a valid e-mail",
   "enterPassword": "Enter a password",

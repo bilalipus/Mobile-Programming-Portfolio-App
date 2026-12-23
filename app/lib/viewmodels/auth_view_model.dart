@@ -21,6 +21,7 @@ class AuthViewModel extends ChangeNotifier {
   StreamSubscription<User?>? _subscription;
 
   User? _user;
+  bool _isGuest = false;
   bool _isBusy = false;
   /// Messages are kept as "how to say it" in any language; the screen
   /// picks the language with [errorIn] / [noticeIn].
@@ -30,6 +31,9 @@ class AuthViewModel extends ChangeNotifier {
   /// False when Firebase is not set up: the app then skips sign-in.
   bool get isAvailable => service != null;
   bool get isSignedIn => _user != null;
+
+  /// Using the app without an account (data stays on this phone).
+  bool get isGuest => _isGuest;
   bool get isBusy => _isBusy;
 
   /// What went wrong with the last attempt, shown under the form.
@@ -103,8 +107,17 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
+  void continueAsGuest() {
+    _isGuest = true;
+    _error = null;
+    _notice = null;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
+    _isGuest = false;
     await service?.signOut();
+    notifyListeners();
   }
 
   /// Runs one sign-in action with the busy flag and error message.

@@ -94,7 +94,7 @@ class _StartGate extends StatelessWidget {
     final auth = context.watch<AuthViewModel>();
     final vm = context.watch<RiskViewModel>();
 
-    if (auth.isAvailable && !auth.isSignedIn && !_skipSignIn) {
+    if (auth.isAvailable && !auth.isSignedIn && !auth.isGuest && !_skipSignIn) {
       return const LoginScreen();
     }
     if (vm.isLoading) {

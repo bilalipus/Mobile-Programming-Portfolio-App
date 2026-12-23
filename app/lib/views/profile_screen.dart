@@ -120,7 +120,7 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (auth.isAvailable && auth.isSignedIn) ...[
+          if (auth.isAvailable && (auth.isSignedIn || auth.isGuest)) ...[
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: () async {
