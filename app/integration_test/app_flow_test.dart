@@ -25,6 +25,8 @@ void main() {
     // Start like a first-time user.
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
+    // The finders below use the English texts, whatever the phone's language.
+    await prefs.setString('language', 'en');
 
     var shot = 0;
     Future<void> screenshot(String name) async {
