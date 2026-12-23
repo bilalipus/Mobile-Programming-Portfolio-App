@@ -78,4 +78,4 @@ flutter drive --driver=test_driver/integration_test.dart \
 | Bilal Aytepe | 23058002 |
 | Tayfur Durlanık | 22058020 |
 
-Gemini and Claude were used as assistants.
+Claude were used as assistants.
