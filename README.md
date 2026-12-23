@@ -62,6 +62,7 @@ flutter drive --driver=test_driver/integration_test.dart \
 
 | | |
 |---|---|
+| Project video | [riskfolio_video.mp4](riskfolio_video.mp4) |
 | Design justification | `Design Justification_ Portfolio & Risk Tracker App.pdf` |
 | User flow | `Mobil Programming Flow.pdf` |
 | Architecture & protocols | `Architecture and Protocols.pdf` |
