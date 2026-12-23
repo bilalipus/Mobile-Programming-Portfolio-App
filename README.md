@@ -11,6 +11,8 @@ Riskfolio keeps your investments in one place and tells you whether your portfol
 - **Sign in** with e-mail or Google (Firebase). You can also continue as a guest; your data then stays on the phone.
 - **Risk test**: 10 questions. The first five are about your situation (age, income, savings, time horizon), the last five about how much loss you can accept. Your level from 1 to 7 is the lower of the two scores.
 - **Assets**: BIST stocks, US stocks, crypto, gold, silver, foreign currencies and time deposits. Typing 3 letters of a symbol shows suggestions.
+- **Adding an asset**: open the Add Asset tab, pick the type, then enter the symbol, quantity and purchase price (for a deposit: amount, yearly interest rate and start date).
+- **Deleting an asset**: swipe its card to the left on Home and confirm.
 - **Prices** come from Yahoo Finance. If it can't be reached, the app shows sample prices and says so.
 - **Home** shows the total value in the middle of an allocation chart, and the return for 1 day, 1 week or since purchase. US stock gains are shown in dollars.
 - **Portfolio risk** is the historical volatility of your holdings over the last year (daily prices, weighted by value, annualized). It is converted to the same 1–7 scale and compared with your test result.
